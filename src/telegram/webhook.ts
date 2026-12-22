@@ -8,7 +8,7 @@ export const isAuthorized = (
 ): boolean => {
   const entry = Object.entries(headers).find(([key]) => key.toLowerCase() === SECRET_HEADER);
   const provided = entry?.[1];
-  if (provided === undefined) return false;
+  if (!expectedSecret || !provided) return false;
 
   const providedBytes = Buffer.from(provided, "utf8");
   const expectedBytes = Buffer.from(expectedSecret, "utf8");

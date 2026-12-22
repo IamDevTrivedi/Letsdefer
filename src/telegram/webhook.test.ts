@@ -14,4 +14,8 @@ describe("isAuthorized", () => {
     expect(isAuthorized({ "x-telegram-bot-api-secret-token": "nope" }, secret)).toBe(false);
     expect(isAuthorized({ "x-telegram-bot-api-secret-token": `${secret}x` }, secret)).toBe(false);
   });
+
+  it("rejects empty secret and empty header", () => {
+    expect(isAuthorized({ "x-telegram-bot-api-secret-token": "" }, "")).toBe(false);
+  });
 });
