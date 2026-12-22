@@ -36,4 +36,11 @@ describe("test fakes", () => {
     expect(await updates.claim(841234567, TEST_NOW + 1000)).toBe(false);
     expect(await updates.claim(841234568, TEST_NOW + 1000)).toBe(true);
   });
+
+  it("records callback answer text", async () => {
+    const { telegram } = createTestDeps();
+    await telegram.answerCallbackQuery("cb-1", "Done");
+    await telegram.answerCallbackQuery("cb-2");
+    expect(telegram.answers).toEqual(["Done"]);
+  });
 });

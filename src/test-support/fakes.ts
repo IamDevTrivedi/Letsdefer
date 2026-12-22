@@ -96,8 +96,10 @@ export const createFakeTelegram = (): FakeTelegram => {
           : { chatID, messageID, text },
       );
     },
-    async answerCallbackQuery(callbackQueryID) {
-      answers.push(callbackQueryID);
+    async answerCallbackQuery(_callbackQueryID, text) {
+      if (text !== undefined) {
+        answers.push(text);
+      }
     },
   };
 
