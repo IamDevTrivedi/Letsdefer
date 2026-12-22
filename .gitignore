@@ -1,2 +1,12 @@
 .agents/
 .claude/
+
+node_modules/
+dist/
+infra/.build/
+.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/backend.hcl
+infra/bootstrap/*.tfstate
+infra/bootstrap/*.tfstate.*

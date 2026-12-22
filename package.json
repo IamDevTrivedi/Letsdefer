@@ -1,0 +1,31 @@
+{
+  "name": "letsdefer",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1195.0",
+    "@aws-sdk/client-scheduler": "^3.1195.0",
+    "@aws-sdk/client-ssm": "^3.1195.0",
+    "@aws-sdk/lib-dynamodb": "^3.1195.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "temporal-spec": "^1.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
