@@ -41,6 +41,7 @@ All AWS resources live in `ap-south-1`.
 
    ```bash
    cd infra/bootstrap
+   terraform init
    terraform apply -var="github_repo=<owner>/<name>"
    ```
 
