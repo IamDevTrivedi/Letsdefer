@@ -20,6 +20,10 @@ async function readParameter(name: string, ssm: SsmReader): Promise<string> {
   return value;
 }
 
+export function loadBotToken(parameterName: string, ssm: SsmReader): Promise<string> {
+  return readParameter(parameterName, ssm);
+}
+
 export async function loadSecrets(
   config: Pick<Config, "botTokenParameterName" | "webhookSecretParameterName">,
   ssm: SsmReader,
@@ -29,8 +33,8 @@ export async function loadSecrets(
   return { botToken, webhookSecret };
 }
 
-export function createSecretProvider(load: () => Promise<BotSecrets>): () => Promise<BotSecrets> {
-  let cached: Promise<BotSecrets> | undefined;
+export function createSecretProvider<T>(load: () => Promise<T>): () => Promise<T> {
+  let cached: Promise<T> | undefined;
   return () => {
     if (!cached) {
       const pending = load().catch((error: unknown) => {
