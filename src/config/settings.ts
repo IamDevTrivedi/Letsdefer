@@ -1,0 +1,10 @@
+export const MIN_LEAD_MS = 120_000;
+export const MAX_HORIZON_MS = 365 * 24 * 60 * 60 * 1000;
+export const RETENTION_SECONDS = 30 * 24 * 60 * 60;
+export const UPDATE_DEDUPE_SECONDS = 24 * 60 * 60;
+export const ZONES_PER_PAGE = 30;
+export const ZONES_PER_ROW = 3;
+export const LIST_MAX_ITEMS = 15;
+export const LIST_QUERY_PAGE_SIZE = 50;
+export const LIST_TASK_MAX_CHARS = 80;
+export const TELEGRAM_API_TIMEOUT_MS = 5_000;
