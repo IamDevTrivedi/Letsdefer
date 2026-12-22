@@ -102,6 +102,12 @@ resource "aws_iam_role_policy" "deploy" {
         Resource = "arn:aws:ssm:${local.region}:${local.account_id}:parameter/letsdefer/*"
       },
       {
+        Sid      = "DescribeParameters"
+        Effect   = "Allow"
+        Action   = ["ssm:DescribeParameters"]
+        Resource = "*"
+      },
+      {
         Sid      = "SsmKey"
         Effect   = "Allow"
         Action   = ["kms:Decrypt", "kms:DescribeKey", "kms:Encrypt", "kms:GenerateDataKey"]

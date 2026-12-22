@@ -45,7 +45,7 @@ All AWS resources live in `ap-south-1`.
    terraform apply -var="github_repo=<owner>/<name>"
    ```
 
-   Keep the generated `infra/bootstrap/terraform.tfstate` (ignored by git) for future updates or teardown, and note the `deploy_role_arn` and `state_bucket_name` outputs.
+   Keep the generated `infra/bootstrap/terraform.tfstate` (ignored by git) for future updates or teardown, and note the `deploy_role_arn` and `state_bucket_name` outputs. If this AWS account already has the GitHub OIDC provider (`https://token.actions.githubusercontent.com`), pass `-var="create_github_oidc_provider=false"`.
 
 3. Create the GitHub repository `<owner>/<name>`, add these Actions repository variables under **Settings > Secrets and variables > Actions**, and add `origin`:
 
@@ -111,15 +111,22 @@ docker stop $(docker ps -qf ancestor=amazon/dynamodb-local:3.3.2)
    aws scheduler delete-schedule --region ap-south-1 --group-name letsdefer --name <schedule-name>
    ```
 
-4. Destroy the root module, then the bootstrap module (using the retained `infra/bootstrap/terraform.tfstate`):
+4. Destroy the root module (`infra`):
 
    ```bash
    terraform destroy
+   ```
+
+5. Delete all object versions and delete markers from the versioned state bucket (in the S3 console or via `aws s3api list-object-versions` / `delete-objects`). Because the bucket is versioned, `terraform destroy` in `infra/bootstrap` cannot remove it until every version and delete marker is deleted.
+
+6. Destroy the bootstrap module (using the retained `infra/bootstrap/terraform.tfstate`):
+
+   ```bash
    cd bootstrap
    terraform destroy
    ```
 
-5. Delete the manually created bot token parameter:
+7. Delete the manually created bot token parameter:
 
    ```bash
    aws ssm delete-parameter --region ap-south-1 --name /letsdefer/bot-token

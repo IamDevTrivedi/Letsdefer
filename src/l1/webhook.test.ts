@@ -69,9 +69,12 @@ describe("handleWebhook", () => {
     expect(await call(deps, { headers, body })).toEqual({ statusCode: 200 });
     expect(deps.telegram.sent).toEqual([{ chatID: 9, text: genericFailureText }]);
     expect(lines).toHaveLength(1);
+    expect(lines[0]).not.toContain("DynamoDB down");
+    expect(lines[0]).not.toContain("call the bank");
     expect(JSON.parse(lines[0])).toMatchObject({
       level: "error",
       updateId: JSON.parse(body).update_id,
+      errorName: "Error",
     });
   });
 

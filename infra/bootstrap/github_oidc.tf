@@ -1,14 +1,19 @@
 # GitHub's provider is the same for every repository. Reuse it when this
 # account already has one: a second provider with the same URL is refused.
 data "aws_iam_openid_connect_provider" "github" {
-  url = "https://token.actions.githubusercontent.com"
+  count = var.create_github_oidc_provider ? 0 : 1
+  url   = "https://token.actions.githubusercontent.com"
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
-  count = data.aws_iam_openid_connect_provider.github.arn == null ? 1 : 0
+  count = var.create_github_oidc_provider ? 1 : 0
 
   url            = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
+}
+
+locals {
+  github_oidc_provider_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
 }
 
 resource "aws_iam_role" "deploy" {
@@ -20,7 +25,7 @@ resource "aws_iam_role" "deploy" {
       {
         Effect    = "Allow"
         Action    = "sts:AssumeRoleWithWebIdentity"
-        Principal = { Federated = try(aws_iam_openid_connect_provider.github[0].arn, data.aws_iam_openid_connect_provider.github.arn) }
+        Principal = { Federated = local.github_oidc_provider_arn }
         Condition = {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"

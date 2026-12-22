@@ -10,7 +10,6 @@ resource "aws_iam_role" "l1" {
         Principal = { Service = "lambda.amazonaws.com" }
         Condition = {
           StringEquals = { "aws:SourceAccount" = local.account_id }
-          ArnLike      = { "aws:SourceArn" = "arn:aws:lambda:${local.region}:${local.account_id}:function:${local.l1_name}" }
         }
       }
     ]
@@ -89,7 +88,6 @@ resource "aws_iam_role" "l2" {
         Principal = { Service = "lambda.amazonaws.com" }
         Condition = {
           StringEquals = { "aws:SourceAccount" = local.account_id }
-          ArnLike      = { "aws:SourceArn" = "arn:aws:lambda:${local.region}:${local.account_id}:function:${local.l2_name}" }
         }
       }
     ]

@@ -16,8 +16,7 @@ export type HttpResponse = {
 };
 
 const errorFields = (error: unknown) => ({
-  errorName: error instanceof Error ? error.name : "UnknownError",
-  errorMessage: error instanceof Error ? error.message : String(error),
+  errorName: error instanceof Error ? error.name : typeof error,
 });
 
 const privateChatId = (update: Update): number | undefined => {

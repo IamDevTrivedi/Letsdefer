@@ -66,7 +66,7 @@ jobs:
           TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
         run: printf 'bucket = "%s"\n' "$TF_STATE_BUCKET" > backend.hcl
         working-directory: infra
-      - run: terraform init -backend-config=backend.hcl -input=false
+      - run: terraform init -backend-config=backend.hcl -lockfile=readonly -input=false
         working-directory: infra
       - run: terraform plan -out=tfplan -input=false
         working-directory: infra
@@ -76,4 +76,7 @@ jobs:
         working-directory: infra
       - name: Register the webhook
         working-directory: infra
-        run: L1_FUNCTION_URL="$(terraform output -raw l1_function_url)" node ../scripts/register-bot.ts
+        run: |
+          L1_FUNCTION_URL="$(terraform output -raw l1_function_url)"
+          export L1_FUNCTION_URL
+          node ../scripts/register-bot.ts
