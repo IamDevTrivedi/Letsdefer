@@ -13,3 +13,9 @@ variable "create_github_oidc_provider" {
   type        = bool
   default     = true
 }
+
+variable "github_oidc_sub_prefix" {
+  description = "Optional override for the repo prefix of the GitHub OIDC sub claim (e.g. repo:owner@<id>/name@<id> when GitHub immutable subjects are enabled). Defaults to repo:<github_repo>."
+  type        = string
+  default     = null
+}
