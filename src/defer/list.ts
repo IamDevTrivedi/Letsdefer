@@ -1,24 +1,15 @@
 import type { Deps } from "../bot/deps.ts";
 import {
   deferListItemText,
+  listFooterText,
   listHeaderText,
   moreDefersText,
   noPendingDefersText,
 } from "../bot/messages.ts";
-import { LIST_MAX_ITEMS, LIST_TASK_MAX_CHARS } from "../config/settings.ts";
-import { formatLocal } from "../timezone/format.ts";
-import { parseDeferMessage } from "./parser.ts";
-
-export function taskExcerpt(message: string): string {
-  const parsed = parseDeferMessage(message);
-  const raw = parsed.ok ? parsed.parsed.task : message;
-  const firstLine = raw.split(/\r?\n/, 1)[0] ?? "";
-  const normalized = firstLine.replace(/\s+/g, " ").trim();
-  if (normalized.length > LIST_TASK_MAX_CHARS) {
-    return `${normalized.slice(0, LIST_TASK_MAX_CHARS)}...`;
-  }
-  return normalized;
-}
+import { LIST_MAX_ITEMS } from "../config/settings.ts";
+import { deferLabel, deferNumber } from "../shared/ids.ts";
+import { describeWhen } from "../timezone/format.ts";
+import { taskExcerpt } from "./task.ts";
 
 export async function handleListCommand(
   deps: Deps,
@@ -31,22 +22,24 @@ export async function handleListCommand(
     return;
   }
 
+  const nowEpochMs = deps.now();
   const shown = pending.slice(0, LIST_MAX_ITEMS);
-  const parts = [
-    listHeaderText,
-    ...shown.map((defer) =>
-      deferListItemText(
-        formatLocal(defer.fireAt, defer.timezone),
-        taskExcerpt(defer.message),
-        defer.deferID,
-      ),
+  const lines = shown.map((defer) =>
+    deferListItemText(
+      deferLabel(defer.deferID),
+      taskExcerpt(defer.message),
+      describeWhen(defer.fireAt, nowEpochMs, defer.timezone),
     ),
-  ];
+  );
 
   const remaining = pending.length - shown.length;
-  if (remaining > 0) {
-    parts.push(moreDefersText(remaining));
-  }
-
-  await deps.telegram.sendMessage(chatID, parts.join("\n\n"));
+  await deps.telegram.sendMessage(
+    chatID,
+    [
+      listHeaderText,
+      lines.join("\n"),
+      ...(remaining > 0 ? [moreDefersText(remaining)] : []),
+      listFooterText(deferNumber(shown[0]?.deferID ?? "")),
+    ].join("\n\n"),
+  );
 }

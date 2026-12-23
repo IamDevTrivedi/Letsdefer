@@ -1,4 +1,6 @@
 import type { Deps } from "../bot/deps.ts";
+import { reminderText } from "../bot/messages.ts";
+import { taskText } from "../defer/task.ts";
 import { TelegramApiError } from "../telegram/client.ts";
 
 export type DeliveryDeps = Pick<Deps, "telegram" | "defers" | "now" | "log">;
@@ -16,7 +18,7 @@ export async function deliverDefer(deps: DeliveryDeps, deferID: string): Promise
   }
 
   try {
-    await deps.telegram.sendMessage(record.telegramID, record.message);
+    await deps.telegram.sendMessage(record.telegramID, reminderText(taskText(record.message)));
   } catch (error) {
     if (error instanceof TelegramApiError && error.status === 403) {
       const nowIso = new Date(deps.now()).toISOString();

@@ -163,7 +163,7 @@ describe("handleDeleteCommand", () => {
   it("confirms a deleted defer", async () => {
     const deps = await seeded();
     await handleDeleteCommand(deps, 9, 9, "7");
-    expect(deps.telegram.sent[0]?.text).toBe(deferDeletedText("9-7"));
+    expect(deps.telegram.sent[0]?.text).toBe(deferDeletedText("call the bank"));
   });
 
   it("reads the number as the sender's own", async () => {
@@ -199,10 +199,19 @@ describe("handleDeleteCallback", () => {
   it("rewrites the acknowledgement without its button", async () => {
     const deps = await seeded();
     await handleDeleteCallback(deps, press("del|9-7"), "9-7");
-    expect(deps.telegram.answers).toEqual([deferDeletedText("9-7")]);
+    expect(deps.telegram.answers).toEqual([deferDeletedText("call the bank")]);
     expect(deps.telegram.edits).toEqual([
-      { chatID: 9, messageID: 5, text: deferDeletedText("9-7") },
+      { chatID: 9, messageID: 5, text: deferDeletedText("call the bank") },
     ]);
+  });
+
+  it("keeps the button's answer within Telegram's 200 characters", async () => {
+    const deps = createTestDeps();
+    await deps.defers.create(
+      aDefer({ deferID: "9-7", message: `25 Dec 6:00pm ${"a".repeat(300)}` }),
+    );
+    await handleDeleteCallback(deps, press("del|9-7"), "9-7");
+    expect(deps.telegram.answers[0]?.length ?? 0).toBeLessThanOrEqual(200);
   });
 
   it("leaves the defer alone when someone else presses the button", async () => {

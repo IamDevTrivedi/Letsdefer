@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   changeTimezoneIntro,
-  deferListItemText,
   deferNotFoundText,
-  firstDeferIntro,
   helpText,
+  listFooterText,
   listHeaderText,
-  listNeedsTimezoneIntro,
+  needsTimezoneIntro,
   noDefersToDeleteText,
   startTextNewUser,
   startTextReturningUser,
@@ -36,7 +35,7 @@ describe("splitCommand", () => {
   it.each([
     ["/list", "/list", undefined],
     ["/LIST@LetsDeferBot", "/list", undefined],
-    ["/delete   abc def", "/delete", "abc def"],
+    ["/delete   12", "/delete", "12"],
     ["/delete", "/delete", undefined],
     ["  /help ", "/help", undefined],
   ])("splits %j", (text, command, argument) => {
@@ -49,7 +48,7 @@ describe("routeUpdate", () => {
     const deps = createTestDeps();
     const group = { id: -100, type: "supergroup" };
     await routeUpdate(deps, say("/list", group));
-    await routeUpdate(deps, press("del|d9", group));
+    await routeUpdate(deps, press("del|9-1", group));
     await routeUpdate(deps, {
       updateId: nextUpdateID++,
       message: { messageId: 5, chat: privateChat, from: { id: 9 } },
@@ -70,14 +69,18 @@ describe("routeUpdate", () => {
   it("shows a new user the picker and does not schedule the first message", async () => {
     const deps = createTestDeps();
     await routeUpdate(deps, say("25 Dec 6:00pm call the bank"));
-    expect(deps.telegram.sent[0]?.text).toMatch(new RegExp(`^${firstDeferIntro}`));
+    expect(deps.telegram.sent[0]?.text).toMatch(new RegExp(`^${needsTimezoneIntro}`));
     expect(deps.scheduler.created).toEqual([]);
   });
 
-  it("schedules a message for a known user", async () => {
+  it("schedules a message for a known user and answers with the task, the time and the number", async () => {
     const deps = await knownUser();
     await routeUpdate(deps, say("25 Dec 6:00pm call the bank"));
-    expect(deps.telegram.sent[0]?.text).toMatch(/^Defer scheduled for/);
+    expect(deps.telegram.sent[0]).toEqual({
+      chatID: 9,
+      text: 'Got it. I\'ll remind you about "call the bank" Friday at 6 PM.\n\nDefer #1',
+      keyboard: [[{ text: "Delete", callbackData: "del|9-1" }]],
+    });
   });
 
   it("introduces itself, with the picker for a new user and without it afterwards", async () => {
@@ -104,14 +107,12 @@ describe("routeUpdate", () => {
   it("asks for a time zone before listing, and lists for a known user", async () => {
     const fresh = createTestDeps();
     await routeUpdate(fresh, say("/list"));
-    expect(fresh.telegram.sent[0]?.text).toMatch(new RegExp(`^${listNeedsTimezoneIntro}`));
+    expect(fresh.telegram.sent[0]?.text).toMatch(new RegExp(`^${needsTimezoneIntro}`));
     const known = await knownUser();
     await known.defers.create(aDefer());
     await routeUpdate(known, say("/list@LetsDeferBot"));
     expect(known.telegram.sent[0]?.text).toBe(
-      [listHeaderText, deferListItemText("Fri 25 Dec 2026, 6 PM", "call the bank", "9-1")].join(
-        "\n\n",
-      ),
+      [listHeaderText, "#1  call the bank - Friday at 6 PM", listFooterText(1)].join("\n\n"),
     );
   });
 
@@ -125,7 +126,7 @@ describe("routeUpdate", () => {
 
     const fresh = createTestDeps();
     await routeUpdate(fresh, say("/mytime"));
-    expect(fresh.telegram.sent[0]?.text).toMatch(new RegExp(`^${listNeedsTimezoneIntro}`));
+    expect(fresh.telegram.sent[0]?.text).toMatch(new RegExp(`^${needsTimezoneIntro}`));
   });
 
   it("routes /delete with a number and with all", async () => {
@@ -136,17 +137,17 @@ describe("routeUpdate", () => {
     expect(deps.telegram.sent[1]?.text).toBe(noDefersToDeleteText);
   });
 
+  it("routes button presses", async () => {
+    const deps = createTestDeps();
+    await routeUpdate(deps, press("del|9-1"));
+    expect(deps.telegram.answers).toEqual([deferNotFoundText]);
+    await routeUpdate(deps, press("tz|Asia/Kolkata"));
+    expect(await deps.users.get(9)).toMatchObject({ timezone: "Asia/Kolkata" });
+  });
+
   it("answers an unknown command with the help text", async () => {
     const deps = createTestDeps();
     await routeUpdate(deps, say("/frobnicate"));
     expect(deps.telegram.sent[0]?.text).toBe(helpText);
-  });
-
-  it("routes button presses", async () => {
-    const deps = createTestDeps();
-    await routeUpdate(deps, press("del|d9"));
-    expect(deps.telegram.answers).toEqual([deferNotFoundText]);
-    await routeUpdate(deps, press("tz|Asia/Kolkata"));
-    expect(await deps.users.get(9)).toMatchObject({ timezone: "Asia/Kolkata" });
   });
 });

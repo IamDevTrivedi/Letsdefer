@@ -16,8 +16,8 @@ Text yourself a task with a date and time on Telegram. Get reminded right on tim
 
 - **Fast, natural input.** Send one message — no forms, menus, or calendar apps.
 - **Time zone aware.** Pick from 400+ standard time zones once; every reminder fires at the right local moment (DST included).
-- **Exact echo.** Your original message comes back verbatim when it is due.
-- **One-tap cancel.** Every confirmation includes a Defer ID and a Delete button.
+- **Clear reminders.** When a Defer is due, you get `Reminder: <your task>`.
+- **One-tap cancel.** Every confirmation carries a short number, like `#12`, and a Delete button.
 - **Private by design.** Direct messages only; reminder text is never logged.
 
 ## How it works
@@ -39,9 +39,11 @@ Format: `DD MMM [YYYY] HH:MM[am|pm] your task`
 | --- | --- |
 | `/start` | Welcome and quick format guide |
 | `/help` | Show message format and commands |
-| `/list` | Show pending reminders, soonest first |
+| `/list` | Show pending reminders, soonest first, each with its number |
+| `/mytime` | Show the current time, in your time zone and in UTC |
 | `/changetimezone` | Update your time zone for new reminders |
-| `/delete <deferID>` | Cancel a pending reminder |
+| `/delete <number>` | Cancel a pending reminder by its number, as shown in `/list` |
+| `/delete all` | Cancel every pending reminder |
 
 ---
 

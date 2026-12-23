@@ -11,11 +11,12 @@ import {
   tooSoonText,
 } from "../bot/messages.ts";
 import { RETENTION_SECONDS } from "../config/settings.ts";
-import { deferIDFor } from "../shared/ids.ts";
+import { deferIDFor, deferLabel } from "../shared/ids.ts";
 import type { DeferRecord, UserRecord } from "../store/types.ts";
-import { formatLocal } from "../timezone/format.ts";
+import { describeWhen } from "../timezone/format.ts";
 import { parseDeferMessage } from "./parser.ts";
 import { type ResolveError, resolveFireTime } from "./resolve.ts";
+import { taskExcerpt } from "./task.ts";
 
 export const DELETE_CALLBACK_PREFIX = "del|";
 
@@ -91,7 +92,11 @@ export async function handleDeferMessage(
 
   await deps.telegram.sendMessage(
     chatID,
-    deferScheduledText(formatLocal(fireAt, user.timezone), user.timezone, deferID),
+    deferScheduledText(
+      taskExcerpt(text),
+      describeWhen(fireAt, nowEpochMs, user.timezone),
+      deferLabel(deferID),
+    ),
     [[{ text: deleteThisDeferButton, callbackData: `${DELETE_CALLBACK_PREFIX}${deferID}` }]],
   );
   deps.log.info("defer.created", { deferID });

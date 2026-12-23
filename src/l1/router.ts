@@ -1,9 +1,8 @@
 import type { Deps } from "../bot/deps.ts";
 import {
   changeTimezoneIntro,
-  firstDeferIntro,
   helpText,
-  listNeedsTimezoneIntro,
+  needsTimezoneIntro,
   startTextNewUser,
   startTextReturningUser,
 } from "../bot/messages.ts";
@@ -75,7 +74,7 @@ export async function routeUpdate(deps: Deps, update: Update): Promise<void> {
         if (user) {
           await handleListCommand(deps, chatID, userID);
         } else {
-          await sendZonePicker(deps, chatID, listNeedsTimezoneIntro);
+          await sendZonePicker(deps, chatID, needsTimezoneIntro);
         }
         return;
       }
@@ -84,7 +83,7 @@ export async function routeUpdate(deps: Deps, update: Update): Promise<void> {
         if (user) {
           await handleMyTimeCommand(deps, chatID, user.timezone);
         } else {
-          await sendZonePicker(deps, chatID, listNeedsTimezoneIntro);
+          await sendZonePicker(deps, chatID, needsTimezoneIntro);
         }
         return;
       }
@@ -99,7 +98,7 @@ export async function routeUpdate(deps: Deps, update: Update): Promise<void> {
 
   const user = await deps.users.get(userID);
   if (!user) {
-    await sendZonePicker(deps, chatID, firstDeferIntro);
+    await sendZonePicker(deps, chatID, needsTimezoneIntro);
     return;
   }
   await handleDeferMessage(deps, user, chatID, text);

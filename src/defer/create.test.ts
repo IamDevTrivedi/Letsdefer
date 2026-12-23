@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  deferScheduledText,
   impossibleDateText,
   inThePastText,
   noDateText,
@@ -22,10 +21,12 @@ const user = {
   updatedAt: "2026-12-22T10:00:00.000Z",
 };
 const GOOD = "25 Dec 6:00pm call the bank";
+// 6 PM on Friday 25 December in Kolkata: three days after the fakes' clock starts.
+const ACK = 'Got it. I\'ll remind you about "call the bank" Friday at 6 PM.\n\nDefer #1';
 const FIRE_AT = Date.parse("2026-12-25T12:30:00.000Z");
 
 describe("handleDeferMessage", () => {
-  it("saves the defer, then schedules it, then acknowledges with a Delete button", async () => {
+  it("saves the defer, then schedules it, then acknowledges with the task, the time and its number", async () => {
     const base = createTestDeps();
     const order: string[] = [];
     const deps: TestDeps = {
@@ -49,13 +50,11 @@ describe("handleDeferMessage", () => {
     await handleDeferMessage(deps, user, CHAT, GOOD);
 
     expect(order).toEqual(["save", "schedule"]);
-    const created = deps.scheduler.created[0];
-    expect(created).toEqual({
+    expect(deps.scheduler.created).toEqual([
+      { deferID: "9-1", atExpressionTime: "2026-12-25T12:30:00" },
+    ]);
+    expect(await deps.defers.get("9-1")).toEqual({
       deferID: "9-1",
-      atExpressionTime: "2026-12-25T12:30:00",
-    });
-    expect(await deps.defers.get(created.deferID)).toEqual({
-      deferID: created.deferID,
       telegramID: 9,
       message: GOOD,
       fireAt: FIRE_AT,
@@ -69,8 +68,8 @@ describe("handleDeferMessage", () => {
     expect(deps.telegram.sent).toEqual([
       {
         chatID: CHAT,
-        text: deferScheduledText("Fri 25 Dec 2026, 6 PM", "Asia/Kolkata", created.deferID),
-        keyboard: [[{ text: "Delete this defer", callbackData: `del|${created.deferID}` }]],
+        text: ACK,
+        keyboard: [[{ text: "Delete", callbackData: "del|9-1" }]],
       },
     ]);
   });
@@ -100,6 +99,23 @@ describe("handleDeferMessage", () => {
     deps.scheduler.createError = undefined;
     await handleDeferMessage(deps, user, CHAT, GOOD);
     expect((await deps.defers.listPending(9)).map((defer) => defer.deferID)).toEqual(["9-2"]);
+  });
+
+  it("quotes only the first line of a task that runs over several", async () => {
+    const deps = createTestDeps();
+    await handleDeferMessage(deps, user, CHAT, "25 Dec 6:00pm call the bank\nask about fees");
+    expect(deps.telegram.sent[0]?.text).toBe(ACK);
+    expect(await deps.defers.get("9-1")).toMatchObject({
+      message: "25 Dec 6:00pm call the bank\nask about fees",
+    });
+  });
+
+  it("names the year only when the defer is not in this one", async () => {
+    const deps = createTestDeps();
+    await handleDeferMessage(deps, user, CHAT, "2 Jan 2027 9:00am renew my passport");
+    expect(deps.telegram.sent[0]?.text).toBe(
+      'Got it. I\'ll remind you about "renew my passport" 2 Jan 2027 at 9 AM.\n\nDefer #1',
+    );
   });
 
   it("answers a message without a readable date with the format help", async () => {
@@ -182,13 +198,8 @@ describe("handleDeferMessage", () => {
 
     await handleDeferMessage(deps, user, CHAT, GOOD);
 
-    const created = deps.scheduler.created[0];
     expect(lines.map((line) => JSON.parse(line) as Record<string, unknown>)).toEqual([
-      expect.objectContaining({
-        level: "info",
-        message: "defer.created",
-        deferID: created.deferID,
-      }),
+      expect.objectContaining({ level: "info", message: "defer.created", deferID: "9-1" }),
     ]);
     expect(lines.join("\n")).not.toContain("call the bank");
   });
