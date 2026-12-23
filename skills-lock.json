@@ -1,5 +1,12 @@
 {
   "skills": {
+    "aws-architecture-diagram": {
+      "commit": "166915af63c9d3eb7e966c810845cb14e599eb3b",
+      "computedHash": "2b33ebe138b25971fefcb9e69edf791486fc9d0419fc417ec781dfc8892aa63d",
+      "skillPath": "plugins/deploy-on-aws/skills/aws-architecture-diagram/SKILL.md",
+      "source": "awslabs/agent-plugins",
+      "sourceType": "github"
+    },
     "brainstorming": {
       "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "computedHash": "4629ff83020929b4b2d17fe119a97f68146dc4b183f1c25294c6ed6282dd5789",
