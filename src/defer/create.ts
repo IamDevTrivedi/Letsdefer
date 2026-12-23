@@ -11,7 +11,7 @@ import {
   tooSoonText,
 } from "../bot/messages.ts";
 import { RETENTION_SECONDS } from "../config/settings.ts";
-import { newDeferID } from "../shared/ids.ts";
+import { deferIDFor } from "../shared/ids.ts";
 import type { DeferRecord, UserRecord } from "../store/types.ts";
 import { formatLocal } from "../timezone/format.ts";
 import { parseDeferMessage } from "./parser.ts";
@@ -58,7 +58,8 @@ export async function handleDeferMessage(
     return;
   }
 
-  const deferID = newDeferID();
+  const number = await deps.users.nextDeferNumber(user.telegramID);
+  const deferID = deferIDFor(user.telegramID, number);
   const nowIso = new Date(nowEpochMs).toISOString();
   const { epochMs: fireAt, atExpressionTime } = resolved.fire;
   const record: DeferRecord = {

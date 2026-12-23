@@ -5,11 +5,11 @@ describe("test fakes", () => {
   it("settles a PENDING defer once, then reports false", async () => {
     const { defers } = createTestDeps();
     await defers.create(aDefer());
-    expect(await defers.setStatusIfPending("d1", "SENT", "2026-12-25T12:30:01.000Z")).toBe(true);
-    expect(await defers.setStatusIfPending("d1", "DELETED", "2026-12-25T12:30:02.000Z")).toBe(
+    expect(await defers.setStatusIfPending("9-1", "SENT", "2026-12-25T12:30:01.000Z")).toBe(true);
+    expect(await defers.setStatusIfPending("9-1", "DELETED", "2026-12-25T12:30:02.000Z")).toBe(
       false,
     );
-    expect(await defers.get("d1")).toMatchObject({
+    expect(await defers.get("9-1")).toMatchObject({
       status: "SENT",
       updatedAt: "2026-12-25T12:30:01.000Z",
     });
@@ -35,6 +35,13 @@ describe("test fakes", () => {
     expect(await updates.claim(841234567, TEST_NOW)).toBe(true);
     expect(await updates.claim(841234567, TEST_NOW + 1000)).toBe(false);
     expect(await updates.claim(841234568, TEST_NOW + 1000)).toBe(true);
+  });
+
+  it("numbers each user's defers from 1", async () => {
+    const { users } = createTestDeps();
+    expect(await users.nextDeferNumber(9)).toBe(1);
+    expect(await users.nextDeferNumber(9)).toBe(2);
+    expect(await users.nextDeferNumber(10)).toBe(1);
   });
 
   it("records callback answer text", async () => {

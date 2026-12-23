@@ -43,5 +43,21 @@ export const createDynamoUsers = (options: {
       }
       return toUserRecord(telegramID, result.Attributes);
     },
+    async nextDeferNumber(telegramID) {
+      const result = await client.send(
+        new UpdateCommand({
+          TableName: tableName,
+          Key: { pk: userKey(telegramID) },
+          UpdateExpression: "SET deferSeq = if_not_exists(deferSeq, :zero) + :one",
+          ExpressionAttributeValues: { ":zero": 0, ":one": 1 },
+          ReturnValues: "UPDATED_NEW",
+        }),
+      );
+      const sequence = result.Attributes?.deferSeq;
+      if (typeof sequence !== "number") {
+        throw new Error(`DynamoDB UpdateCommand returned no defer number for user ${telegramID}`);
+      }
+      return sequence;
+    },
   };
 };

@@ -108,7 +108,7 @@ describe("routeUpdate", () => {
     await known.defers.create(aDefer());
     await routeUpdate(known, say("/list@LetsDeferBot"));
     expect(known.telegram.sent[0]?.text).toBe(
-      [listHeaderText, deferListItemText("Fri 25 Dec 2026, 6 PM", "call the bank", "d1")].join(
+      [listHeaderText, deferListItemText("Fri 25 Dec 2026, 6 PM", "call the bank", "9-1")].join(
         "\n\n",
       ),
     );

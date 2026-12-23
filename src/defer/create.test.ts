@@ -51,7 +51,7 @@ describe("handleDeferMessage", () => {
     expect(order).toEqual(["save", "schedule"]);
     const created = deps.scheduler.created[0];
     expect(created).toEqual({
-      deferID: expect.any(String),
+      deferID: "9-1",
       atExpressionTime: "2026-12-25T12:30:00",
     });
     expect(await deps.defers.get(created.deferID)).toEqual({
@@ -73,6 +73,33 @@ describe("handleDeferMessage", () => {
         keyboard: [[{ text: "Delete this defer", callbackData: `del|${created.deferID}` }]],
       },
     ]);
+  });
+
+  it("numbers each user's defers from 1", async () => {
+    const deps = createTestDeps();
+    await handleDeferMessage(deps, user, CHAT, GOOD);
+    await handleDeferMessage(deps, user, CHAT, "26 Dec 9:00am gym");
+    expect(deps.scheduler.created.map((created) => created.deferID)).toEqual(["9-1", "9-2"]);
+
+    const other = createTestDeps();
+    await handleDeferMessage(other, { ...user, telegramID: 10 }, CHAT, GOOD);
+    expect(other.scheduler.created[0]?.deferID).toBe("10-1");
+  });
+
+  it("does not use up a number for a message it cannot schedule", async () => {
+    const deps = createTestDeps();
+    await handleDeferMessage(deps, user, CHAT, "call the bank tomorrow");
+    await handleDeferMessage(deps, user, CHAT, GOOD);
+    expect(deps.scheduler.created[0]?.deferID).toBe("9-1");
+  });
+
+  it("never reuses the number of a defer that could not be scheduled", async () => {
+    const deps = createTestDeps();
+    deps.scheduler.createError = new Error("ThrottlingException");
+    await handleDeferMessage(deps, user, CHAT, GOOD);
+    deps.scheduler.createError = undefined;
+    await handleDeferMessage(deps, user, CHAT, GOOD);
+    expect((await deps.defers.listPending(9)).map((defer) => defer.deferID)).toEqual(["9-2"]);
   });
 
   it("answers a message without a readable date with the format help", async () => {
@@ -132,13 +159,13 @@ describe("handleDeferMessage", () => {
       expect.objectContaining({
         level: "warn",
         message: "defer.schedule_failed",
-        deferID: expect.any(String),
+        deferID: "9-1",
         error: "ThrottlingException",
       }),
       expect.objectContaining({
         level: "error",
         message: "defer.rollback_failed",
-        deferID: expect.any(String),
+        deferID: "9-1",
         error: "Error",
       }),
     ]);

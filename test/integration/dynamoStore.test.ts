@@ -71,6 +71,20 @@ describe("DynamoDB repositories against DynamoDB Local", () => {
     });
   });
 
+  it("hands out rising defer numbers per user, two requests at a time included", async () => {
+    await users.upsertTimezone(5, "Asia/Kolkata", "2026-12-22T10:00:00.000Z");
+    const atOnce = await Promise.all([users.nextDeferNumber(5), users.nextDeferNumber(5)]);
+    expect([...atOnce].sort()).toEqual([1, 2]);
+    expect(await users.nextDeferNumber(5)).toBe(3);
+    expect(await users.nextDeferNumber(6)).toBe(1);
+    expect(await users.get(5)).toEqual({
+      telegramID: 5,
+      timezone: "Asia/Kolkata",
+      createdAt: "2026-12-22T10:00:00.000Z",
+      updatedAt: "2026-12-22T10:00:00.000Z",
+    });
+  });
+
   it("round-trips a defer with every attribute", async () => {
     const record = aDefer();
     await defers.create(record);

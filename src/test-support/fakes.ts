@@ -48,7 +48,7 @@ export type TestDeps = Omit<Deps, "telegram" | "scheduler" | "updates" | "now"> 
 export const aDefer = (overrides?: Partial<DeferRecord>): DeferRecord => {
   const fireAt = Date.parse("2026-12-25T12:30:00.000Z");
   return {
-    deferID: "d1",
+    deferID: "9-1",
     telegramID: 9,
     message: "25 Dec 6:00pm call the bank",
     fireAt,
@@ -158,6 +158,7 @@ export const createFixedClock = (epochMs: number): FixedClock => {
 
 const createFakeUserRepository = (): UserRepository => {
   const rows = new Map<number, UserRecord>();
+  const sequences = new Map<number, number>();
 
   return {
     async get(telegramID) {
@@ -171,6 +172,11 @@ const createFakeUserRepository = (): UserRepository => {
         : { telegramID, timezone, createdAt: nowIso, updatedAt: nowIso };
       rows.set(telegramID, record);
       return { ...record };
+    },
+    async nextDeferNumber(telegramID) {
+      const next = (sequences.get(telegramID) ?? 0) + 1;
+      sequences.set(telegramID, next);
+      return next;
     },
   };
 };

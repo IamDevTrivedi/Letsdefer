@@ -25,6 +25,7 @@ export type DeferRecord = {
 export interface UserRepository {
   get(telegramID: number): Promise<UserRecord | undefined>;
   upsertTimezone(telegramID: number, timezone: string, nowIso: string): Promise<UserRecord>;
+  nextDeferNumber(telegramID: number): Promise<number>;
 }
 
 export interface DeferRepository {
