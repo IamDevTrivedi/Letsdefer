@@ -48,7 +48,13 @@ export const listHeaderText = "Pending defers, soonest first:";
 export const deferListItemText = (localTime: string, taskExcerpt: string, deferID: string) =>
   `• ${localTime} - ${taskExcerpt}\n/delete ${deferID}`;
 export const moreDefersText = (count: number) => `and ${count} more.`;
-export const deleteUsageText = "Usage: /delete <deferID> - copy the ID from /list.";
+export const deleteUsageText =
+  "Send /delete and the number of the defer, like /delete 12. You'll find the numbers in /list.\nTo remove all of them, send /delete all.";
 export const deferDeletedText = (deferID: string) => `Defer ${deferID} deleted.`;
 export const deferNotFoundText =
-  "Defer not found. It may have been sent or deleted already - see /list.";
+  "I couldn't find that defer. It may have been sent or deleted already. Send /list to see what's left.";
+export const allDefersDeletedText = (count: number) =>
+  count === 1
+    ? "Done. I deleted your 1 pending defer and won't remind you about it anymore."
+    : `Done. I deleted ${count} defers and won't remind you about them anymore.`;
+export const noDefersToDeleteText = "You have no pending defers, so there's nothing to delete.";

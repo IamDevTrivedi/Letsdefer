@@ -7,6 +7,7 @@ import {
   helpText,
   listHeaderText,
   listNeedsTimezoneIntro,
+  noDefersToDeleteText,
   startTextNewUser,
   startTextReturningUser,
 } from "../bot/messages.ts";
@@ -127,10 +128,12 @@ describe("routeUpdate", () => {
     expect(fresh.telegram.sent[0]?.text).toMatch(new RegExp(`^${listNeedsTimezoneIntro}`));
   });
 
-  it("routes /delete with its argument", async () => {
+  it("routes /delete with a number and with all", async () => {
     const deps = await knownUser();
-    await routeUpdate(deps, say("/delete d9"));
+    await routeUpdate(deps, say("/delete 9"));
     expect(deps.telegram.sent[0]?.text).toBe(deferNotFoundText);
+    await routeUpdate(deps, say("/delete all"));
+    expect(deps.telegram.sent[1]?.text).toBe(noDefersToDeleteText);
   });
 
   it("answers an unknown command with the help text", async () => {
