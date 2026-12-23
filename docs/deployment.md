@@ -75,6 +75,18 @@ npm run test:integration
 docker stop $(docker ps -qf ancestor=amazon/dynamodb-local:3.3.2)
 ```
 
+## Website (GitHub Pages)
+
+The public website is a static site in `site/`: the marketing landing page (`site/index.html`), the architecture and tech overview (`site/architecture.html`), and the privacy policy (`site/privacy.html`). `.github/workflows/pages.yml` publishes it to GitHub Pages.
+
+- Live URL: https://iamdevtrivedi.github.io/Letsdefer/
+- Privacy policy URL for BotFather (Edit Privacy Policy): https://iamdevtrivedi.github.io/Letsdefer/privacy.html
+- Prerequisite: the repository must be a public repository, or the GitHub account must be on a plan that allows GitHub Pages for private repositories.
+- One-time setup: in **Settings > Pages**, set **Build and deployment > Source** to **GitHub Actions** (or run `gh api --method POST repos/IamDevTrivedi/Letsdefer/pages -f build_type=workflow`).
+- On every push to `main` that touches `site/**`, its synced assets, the site tests, or the workflow, the Pages workflow runs `npm test -- test/site`, copies assets with `node scripts/sync-site-assets.ts`, uploads `site/`, and deploys. It can also be started manually with `workflow_dispatch`.
+- `site/assets/` is generated and gitignored. The sources live in `docs/assets/` and `docs/diagrams/png/`; `scripts/sync-site-assets.ts` copies them at deploy time and for local previews.
+- Local preview: run `npm run sync:site`, then `python3 -m http.server 8080 --directory site`, and open http://localhost:8080/.
+
 ## Operating
 
 - Lambda logs are kept for 14 days in `/aws/lambda/letsdefer-l1` and `/aws/lambda/letsdefer-l2`.

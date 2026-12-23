@@ -3,6 +3,16 @@
 Text yourself a task with a date and time on Telegram. Get reminded right on time, in your own time zone.
 
 <p align="center">
+  <a href="https://t.me/letsdefer_bot"><img src="docs/assets/letsdefer-logo-512.png" alt="Lets Defer logo" width="96" /></a>
+</p>
+
+<p align="center">
+  <a href="https://iamdevtrivedi.github.io/Letsdefer/">Website</a> ·
+  <a href="https://iamdevtrivedi.github.io/Letsdefer/architecture.html">Architecture</a> ·
+  <a href="https://iamdevtrivedi.github.io/Letsdefer/privacy.html">Privacy Policy</a>
+</p>
+
+<p align="center">
   <a href="https://t.me/letsdefer_bot">
     <img src="docs/assets/letsdefer-bot-qr.png" alt="Scan to open @letsdefer_bot on Telegram" width="240" />
   </a>
