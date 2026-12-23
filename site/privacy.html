@@ -4,13 +4,108 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Privacy Policy — Lets Defer</title>
+    <meta name="description" content="How Lets Defer (@letsdefer_bot) handles your data: what it stores, where it lives, and how to delete it.">
+    <meta name="theme-color" content="#2d3142">
+    <link rel="icon" type="image/png" href="assets/letsdefer-logo-512.png">
     <link rel="stylesheet" href="styles.css">
+    <link rel="canonical" href="https://iamdevtrivedi.github.io/Letsdefer/privacy.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Privacy Policy — Lets Defer">
+    <meta property="og:description" content="How Lets Defer (@letsdefer_bot) handles your data: what it stores, where it lives, and how to delete it.">
+    <meta property="og:url" content="https://iamdevtrivedi.github.io/Letsdefer/privacy.html">
+    <meta property="og:image" content="https://iamdevtrivedi.github.io/Letsdefer/assets/letsdefer-logo-description.png">
+    <meta name="twitter:card" content="summary_large_image">
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html" aria-label="Lets Defer home">
+          <img src="assets/letsdefer-logo-512.png" alt="" width="36" height="36">
+          <span>Lets Defer</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="index.html">Overview</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="privacy.html" aria-current="page">Privacy</a>
+          <a class="btn btn-accent" href="https://t.me/letsdefer_bot">Open the bot</a>
+        </nav>
+      </div>
+    </header>
+
     <main id="main">
-      <h1>Privacy Policy</h1>
-      <p>This page is being prepared.</p>
-      <p><a href="index.html">Back to overview</a></p>
+      <section class="page-hero">
+        <div class="wrap">
+          <p class="eyebrow">Legal</p>
+          <h1>Privacy Policy</h1>
+          <p class="updated">Last updated: 23 December 2026</p>
+          <p class="lede">Lets Defer (@letsdefer_bot) is a Telegram reminder bot. This policy explains what data it handles and why.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <article class="prose">
+            <h2>What we store</h2>
+            <ul>
+              <li>Your Telegram user ID and the chat where you message the bot, used to identify you and send replies.</li>
+              <li>Your chosen time zone.</li>
+              <li>The reminders you create: task text, scheduled time, status, and timestamps.</li>
+              <li>A short-lived record of processed Telegram update IDs (24 hours) to prevent duplicate handling.</li>
+            </ul>
+
+            <h2>How we use it</h2>
+            <ul>
+              <li>To schedule and deliver the reminders you request.</li>
+              <li>To respond to bot commands such as <code>/list</code>, <code>/delete</code>, and <code>/mytime</code>.</li>
+              <li>To keep the bot secure and prevent duplicate processing.</li>
+            </ul>
+            <p>We do not use your data for advertising, analytics, or profiling, and we do not sell or share it with third parties.</p>
+
+            <h2>Where it is stored</h2>
+            <p>Data is stored in Amazon Web Services (DynamoDB and CloudWatch Logs) in the ap-south-1 region. Reminder text is never written to logs. Defer records are automatically removed 30 days after their scheduled time, update-dedupe records are removed after 24 hours, and logs are kept for 14 days.</p>
+
+            <h2>Deletion</h2>
+            <p>You can delete pending reminders at any time with <code>/delete &lt;number&gt;</code> or <code>/delete all</code>. Deleted records are marked DELETED and expire automatically. To request deletion of your user record or time zone, contact the maintainer on GitHub at <a href="https://github.com/IamDevTrivedi" rel="noopener">github.com/IamDevTrivedi</a>.</p>
+
+            <h2>Third parties</h2>
+            <p>Messages are delivered through Telegram, which processes them under its own privacy policy. AWS provides hosting infrastructure. No other third parties receive your data.</p>
+
+            <h2>This website</h2>
+            <p>The Lets Defer website is static: it uses no cookies, analytics, or third-party requests.</p>
+
+            <h2>Contact</h2>
+            <p>Questions about this policy: contact the maintainer on GitHub at <a href="https://github.com/IamDevTrivedi" rel="noopener">github.com/IamDevTrivedi</a>.</p>
+
+            <h2>Changes</h2>
+            <p>We may update this policy from time to time. The latest version will be available at this URL: <a href="https://iamdevtrivedi.github.io/Letsdefer/privacy.html">https://iamdevtrivedi.github.io/Letsdefer/privacy.html</a>.</p>
+          </article>
+
+          <nav class="closing-links" aria-label="Related pages">
+            <a href="index.html">Back to overview</a>
+            <a href="architecture.html">Architecture &amp; tech</a>
+          </nav>
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <img src="assets/letsdefer-logo-512.png" alt="" width="36" height="36">
+          <div>
+            <p class="footer-title">Lets Defer</p>
+            <p class="footer-tagline">Text yourself a task with a date and time. Get reminded right on time, in your own time zone.</p>
+          </div>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="index.html">Overview</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="https://t.me/letsdefer_bot">Telegram</a>
+          <a href="https://github.com/IamDevTrivedi/Letsdefer">GitHub</a>
+        </nav>
+      </div>
+    </footer>
   </body>
 </html>
