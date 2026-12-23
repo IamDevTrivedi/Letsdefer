@@ -14,17 +14,17 @@ describe("bot copy", () => {
   });
 
   it("suggests a year only when asked", () => {
-    expect(inThePastText("Mon 21 Dec 2026, 6:00 PM", true)).toBe(
-      "Mon 21 Dec 2026, 6:00 PM has already passed. If you meant next year, include the year.",
+    expect(inThePastText("Mon 21 Dec 2026, 6 PM", true)).toBe(
+      "Mon 21 Dec 2026, 6 PM has already passed. If you meant next year, include the year.",
     );
-    expect(inThePastText("Mon 21 Dec 2026, 6:00 PM", false)).toBe(
-      "Mon 21 Dec 2026, 6:00 PM has already passed.",
+    expect(inThePastText("Mon 21 Dec 2026, 6 PM", false)).toBe(
+      "Mon 21 Dec 2026, 6 PM has already passed.",
     );
   });
 
   it("acknowledges with the local time, the zone and the Defer ID", () => {
-    expect(deferScheduledText("Fri 25 Dec 2026, 6:00 PM", "Asia/Kolkata", "abc")).toBe(
-      "Defer scheduled for Fri 25 Dec 2026, 6:00 PM (Asia/Kolkata)\nDefer ID: abc",
+    expect(deferScheduledText("Fri 25 Dec 2026, 6 PM", "Asia/Kolkata", "abc")).toBe(
+      "Defer scheduled for Fri 25 Dec 2026, 6 PM (Asia/Kolkata)\nDefer ID: abc",
     );
     expect(helpText).toContain("25 Dec 6:00pm call the bank");
   });

@@ -60,7 +60,7 @@ describe("resolveFireTime", () => {
     expect(resolveFireTime(parse("21 Dec 18:00 a"), ZONE, NOW)).toEqual({
       ok: false,
       code: "IN_PAST",
-      localLabel: "Mon 21 Dec 2026, 6:00 PM",
+      localLabel: "Mon 21 Dec 2026, 6 PM",
       yearWasImplicit: true,
       nextYearWouldWork: true,
     });
@@ -80,7 +80,7 @@ describe("resolveFireTime", () => {
     ).toEqual({
       ok: false,
       code: "TOO_SOON",
-      localLabel: "Tue 22 Dec 2026, 6:00 PM",
+      localLabel: "Tue 22 Dec 2026, 6 PM",
     });
   });
 
@@ -89,7 +89,7 @@ describe("resolveFireTime", () => {
     expect(resolveFireTime(parse("22 Dec 2028 6:00pm a"), ZONE, NOW)).toEqual({
       ok: false,
       code: "TOO_FAR",
-      localLabel: "Fri 22 Dec 2028, 6:00 PM",
+      localLabel: "Fri 22 Dec 2028, 6 PM",
     });
   });
 });

@@ -44,8 +44,8 @@ describe("handleListCommand", () => {
     expect(deps.telegram.sent[0]?.text).toBe(
       [
         listHeaderText,
-        deferListItemText("Fri 25 Dec 2026, 6:00 PM", "call the bank", "a"),
-        deferListItemText("Sat 26 Dec 2026, 12:00 PM", "gym", "b"),
+        deferListItemText("Fri 25 Dec 2026, 6 PM", "call the bank", "a"),
+        deferListItemText("Sat 26 Dec 2026, 12 PM", "gym", "b"),
       ].join("\n\n"),
     );
   });

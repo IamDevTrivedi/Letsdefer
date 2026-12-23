@@ -69,7 +69,7 @@ describe("handleDeferMessage", () => {
     expect(deps.telegram.sent).toEqual([
       {
         chatID: CHAT,
-        text: deferScheduledText("Fri 25 Dec 2026, 6:00 PM", "Asia/Kolkata", created.deferID),
+        text: deferScheduledText("Fri 25 Dec 2026, 6 PM", "Asia/Kolkata", created.deferID),
         keyboard: [[{ text: "Delete this defer", callbackData: `del|${created.deferID}` }]],
       },
     ]);
@@ -90,7 +90,7 @@ describe("handleDeferMessage", () => {
 
   it.each([
     ["31 Feb 18:00 a", impossibleDateText("31 Feb 2026")],
-    ["21 Dec 18:00 a", inThePastText("Mon 21 Dec 2026, 6:00 PM", true)],
+    ["21 Dec 18:00 a", inThePastText("Mon 21 Dec 2026, 6 PM", true)],
     ["22 Dec 3:31pm a", tooSoonText],
     ["22 Dec 2028 6:00pm a", tooFarText],
   ])("explains why %j cannot be scheduled", async (text, reply) => {
