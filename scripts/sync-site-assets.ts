@@ -1,4 +1,5 @@
-import { copyFile, mkdir } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { copyFile, mkdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,8 +22,18 @@ export const SITE_ASSET_COPIES: readonly (readonly [source: string, destination:
 export async function syncSiteAssets(rootDir = REPO_ROOT): Promise<void> {
   for (const [source, destination] of SITE_ASSET_COPIES) {
     const target = path.join(rootDir, destination);
+    const temp = path.join(
+      path.dirname(target),
+      `.${path.basename(target)}.${process.pid}.${randomUUID()}.tmp`,
+    );
     await mkdir(path.dirname(target), { recursive: true });
-    await copyFile(path.join(rootDir, source), target);
+    try {
+      await copyFile(path.join(rootDir, source), temp);
+      await rename(temp, target);
+    } catch (error) {
+      await rm(temp, { force: true });
+      throw error;
+    }
   }
 }
 

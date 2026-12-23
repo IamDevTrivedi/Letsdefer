@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lets Defer — Telegram reminders, right on time</title>
+    <meta name="description" content="Text yourself a task with a date and time on Telegram. Lets Defer reminds you right on time, in your time zone.">
+    <meta name="theme-color" content="#2d3142">
+    <link rel="icon" type="image/png" href="assets/letsdefer-logo-512.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="canonical" href="https://iamdevtrivedi.github.io/Letsdefer/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Lets Defer — Telegram reminders, right on time">
+    <meta property="og:description" content="Text yourself a task with a date and time on Telegram. Lets Defer reminds you right on time, in your time zone.">
+    <meta property="og:url" content="https://iamdevtrivedi.github.io/Letsdefer/">
+    <meta property="og:image" content="https://iamdevtrivedi.github.io/Letsdefer/assets/letsdefer-logo-description.png">
+    <meta name="twitter:card" content="summary_large_image">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html" aria-label="Lets Defer home">
+          <img src="assets/letsdefer-logo-512.png" alt="" width="36" height="36">
+          <span>Lets Defer</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="index.html" aria-current="page">Overview</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="privacy.html">Privacy</a>
+          <a class="btn btn-accent" href="https://t.me/letsdefer_bot">Open the bot</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Telegram reminder bot</p>
+            <h1>Text yourself a task. Get reminded right on time.</h1>
+            <p class="lede">Lets Defer is a Telegram bot that turns one plain message into a reminder in your own time zone. No forms, no menus, no calendar apps.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="https://t.me/letsdefer_bot">Open @letsdefer_bot on Telegram</a>
+              <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+            </div>
+          </div>
+          <aside class="chat-card" aria-label="Example reminder conversation">
+            <p class="chat-label">A reminder in two messages</p>
+            <p class="bubble bubble-user">25 Dec 6:00pm call the bank</p>
+            <p class="bubble bubble-bot">Got it. I'll remind you about "call the bank" tomorrow at 6 PM. Defer #1 <span class="delete-chip">Delete</span></p>
+            <p class="bubble bubble-bot bubble-reminder">Reminder: call the bank</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="features">
+        <div class="wrap">
+          <h2>Why Lets Defer</h2>
+          <div class="features-grid">
+            <article class="feature-card">
+              <h3>Fast, natural input</h3>
+              <p>Send one message — no forms, menus, or calendar apps.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Time zone aware</h3>
+              <p>Pick from 400+ standard time zones once; every reminder fires at the right local moment (DST included).</p>
+            </article>
+            <article class="feature-card">
+              <h3>Clear reminders</h3>
+              <p>When a Defer is due, you get <code>Reminder: &lt;your task&gt;</code>.</p>
+            </article>
+            <article class="feature-card">
+              <h3>One-tap cancel</h3>
+              <p>Every confirmation carries a short number, like <code>#12</code>, and a Delete button.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Private by design</h3>
+              <p>Direct messages only; reminder text is never logged.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works">
+        <div class="wrap">
+          <h2>How it works</h2>
+          <div class="how-grid">
+            <div class="how-copy">
+              <ol class="steps">
+                <li>Open @letsdefer_bot and tap Start.</li>
+                <li>Pick your time zone from the list.</li>
+                <li>Send a task starting with a date and time.</li>
+              </ol>
+              <pre><code>25 Dec 6:00pm call the bank
+25 Dec 2026 18:00 pay the rent</code></pre>
+              <p>Format: <code>DD MMM [YYYY] HH:MM[am|pm] your task</code></p>
+              <p><a href="#commands">See all commands</a></p>
+            </div>
+            <figure class="qr-card">
+              <img src="assets/letsdefer-bot-qr.png" alt="QR code to open @letsdefer_bot on Telegram" width="1168" height="1249">
+              <figcaption>Scan to open <a href="https://t.me/letsdefer_bot">@letsdefer_bot</a></figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="commands">
+        <div class="wrap">
+          <h2>Commands</h2>
+          <div class="table-scroll">
+            <table class="commands-table">
+              <thead>
+                <tr>
+                  <th scope="col">Command</th>
+                  <th scope="col">What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>/start</code></td>
+                  <td>Welcome and quick format guide</td>
+                </tr>
+                <tr>
+                  <td><code>/help</code></td>
+                  <td>Show message format and commands</td>
+                </tr>
+                <tr>
+                  <td><code>/list</code></td>
+                  <td>Show pending reminders, soonest first, each with its number</td>
+                </tr>
+                <tr>
+                  <td><code>/mytime</code></td>
+                  <td>Show the current time, in your time zone and in UTC</td>
+                </tr>
+                <tr>
+                  <td><code>/changetimezone</code></td>
+                  <td>Update your time zone for new reminders</td>
+                </tr>
+                <tr>
+                  <td><code>/delete &lt;number&gt;</code></td>
+                  <td>Cancel a pending reminder by its number, as shown in <code>/list</code></td>
+                </tr>
+                <tr>
+                  <td><code>/delete all</code></td>
+                  <td>Cancel every pending reminder</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="teasers">
+        <div class="wrap teaser-grid">
+          <article class="teaser-card">
+            <h2>Architecture &amp; tech</h2>
+            <p>Two Lambdas, one DynamoDB table, EventBridge Scheduler, and Terraform — see how a message becomes a reminder.</p>
+            <a class="teaser-link" href="architecture.html">Explore the architecture</a>
+          </article>
+          <article class="teaser-card">
+            <h2>Privacy Policy</h2>
+            <p>What the bot stores, where it lives in AWS ap-south-1, and how deletion works.</p>
+            <a class="teaser-link" href="privacy.html">Read the privacy policy</a>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <img src="assets/letsdefer-logo-512.png" alt="" width="36" height="36">
+          <div>
+            <p class="footer-title">Lets Defer</p>
+            <p class="footer-tagline">Text yourself a task with a date and time. Get reminded right on time, in your own time zone.</p>
+          </div>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="index.html">Overview</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="https://t.me/letsdefer_bot">Telegram</a>
+          <a href="https://github.com/IamDevTrivedi/Letsdefer">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
