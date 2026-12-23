@@ -77,5 +77,7 @@ describe("landing page", () => {
     expect(css).toContain("@media");
     expect(css).toContain("max-width: 100%");
     expect(css).toContain("overflow-x: auto");
+    expect(css).not.toMatch(/@import\b/i);
+    expect(css).not.toMatch(/url\(\s*["']?\s*(?:https?:)?\/\//i);
   });
 });

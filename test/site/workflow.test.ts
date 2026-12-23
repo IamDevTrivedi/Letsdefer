@@ -5,6 +5,43 @@ import { REPO_ROOT } from "./helpers.ts";
 
 const read = (relative: string) => readFile(path.join(REPO_ROOT, relative), "utf8");
 
+function deployJobPermissions(workflow: string): Record<string, string> {
+  const lines = workflow
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== "" && !line.trim().startsWith("#"));
+  const indentOf = (line: string) => line.length - line.trimStart().length;
+
+  const jobsStart = lines.findIndex((line) => /^jobs:\s*$/.test(line));
+  expect(jobsStart, "jobs: section").toBeGreaterThanOrEqual(0);
+
+  const deployStart = lines.findIndex(
+    (line, index) => index > jobsStart && indentOf(line) === 2 && line.trim() === "deploy:",
+  );
+  expect(deployStart, "deploy job").toBeGreaterThan(jobsStart);
+
+  let deployEnd = deployStart + 1;
+  while (deployEnd < lines.length && indentOf(lines[deployEnd] ?? "") > 2) {
+    deployEnd++;
+  }
+
+  const jobLines = lines.slice(deployStart + 1, deployEnd);
+  const permissionsStart = jobLines.findIndex(
+    (line) => indentOf(line) === 4 && line.trim() === "permissions:",
+  );
+  expect(permissionsStart, "deploy job permissions block").toBeGreaterThanOrEqual(0);
+
+  const permissions: Record<string, string> = {};
+  for (const line of jobLines.slice(permissionsStart + 1)) {
+    if (indentOf(line) !== 6) break;
+    const match = /^ {6}([\w-]+):\s*(\S+)\s*$/.exec(line);
+    expect(match, `permission entry: ${line}`).not.toBeNull();
+    if (match) {
+      permissions[match[1] ?? ""] = match[2] ?? "";
+    }
+  }
+  return permissions;
+}
+
 describe("GitHub Pages workflow and docs", () => {
   it("deploys site/ through GitHub Actions after site tests and asset sync", async () => {
     const workflow = await read(".github/workflows/pages.yml");
@@ -33,6 +70,15 @@ describe("GitHub Pages workflow and docs", () => {
     expect(syncStep).toBeGreaterThan(testStep);
     expect(uploadStep).toBeGreaterThan(syncStep);
     expect(deployStep).toBeGreaterThan(uploadStep);
+  });
+
+  it("grants the deploy job contents, pages, and id-token permissions", async () => {
+    const workflow = await read(".github/workflows/pages.yml");
+    expect(deployJobPermissions(workflow)).toEqual({
+      contents: "read",
+      pages: "write",
+      "id-token": "write",
+    });
   });
 
   it("documents setup, URLs, and local preview", async () => {
