@@ -114,6 +114,19 @@ describe("routeUpdate", () => {
     );
   });
 
+  it("answers /mytime with the time in the user's zone, and asks for the zone first otherwise", async () => {
+    const known = await knownUser();
+    await routeUpdate(known, say("/mytime"));
+    expect(known.telegram.sent[0]?.text).toContain("Your time zone: Asia/Kolkata (UTC+05:30)");
+    expect(known.telegram.sent[0]?.text).toContain(
+      "Tuesday, 22 December 2026, 3:30:00 PM (15:30:00)",
+    );
+
+    const fresh = createTestDeps();
+    await routeUpdate(fresh, say("/mytime"));
+    expect(fresh.telegram.sent[0]?.text).toMatch(new RegExp(`^${listNeedsTimezoneIntro}`));
+  });
+
   it("routes /delete with its argument", async () => {
     const deps = await knownUser();
     await routeUpdate(deps, say("/delete d9"));

@@ -11,6 +11,7 @@ import { DELETE_CALLBACK_PREFIX, handleDeferMessage } from "../defer/create.ts";
 import { handleDeleteCallback, handleDeleteCommand } from "../defer/delete.ts";
 import { handleListCommand } from "../defer/list.ts";
 import type { Update } from "../telegram/types.ts";
+import { handleMyTimeCommand } from "../timezone/mytime.ts";
 import { handleZoneCallback, sendZonePicker } from "../timezone/picker.ts";
 
 export function splitCommand(text: string): { command: string; argument: string | undefined } {
@@ -73,6 +74,15 @@ export async function routeUpdate(deps: Deps, update: Update): Promise<void> {
         const user = await deps.users.get(userID);
         if (user) {
           await handleListCommand(deps, chatID, userID);
+        } else {
+          await sendZonePicker(deps, chatID, listNeedsTimezoneIntro);
+        }
+        return;
+      }
+      case "/mytime": {
+        const user = await deps.users.get(userID);
+        if (user) {
+          await handleMyTimeCommand(deps, chatID, user.timezone);
         } else {
           await sendZonePicker(deps, chatID, listNeedsTimezoneIntro);
         }
