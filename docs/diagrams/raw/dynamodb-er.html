@@ -30,7 +30,7 @@
       padding: 3rem 2rem;
     }
 
-    .frame { max-width: 1200px; width: 100%; }
+    .frame { max-width: 960px; width: 100%; min-width: 0; }
     .diagram-container { width: 100%; overflow-x: auto; }
 
     .eyebrow {
@@ -57,6 +57,21 @@
     @media print {
       .diagram-container { overflow-x: visible; }
       svg { min-width: 0; }
+    }
+  
+    .footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(45,49,66,0.12);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: #5a6580;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
   </style>
 </head>
@@ -228,6 +243,10 @@
         <text x="708" y="565" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Cardinality</text>
       </svg>
     </div>
+    <footer class="footer">
+      <span>Lets Defer (@letsdefer_bot) · DynamoDB Single-Table Model</span>
+      <span>commit 2b45690 · 2026-12-23</span>
+    </footer>
   </div>
 </body>
 </html>
