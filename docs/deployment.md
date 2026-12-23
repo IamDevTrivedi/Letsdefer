@@ -1,6 +1,7 @@
 # Lets Defer — Deployment & Operations
 
 Looking for the bot overview and usage guide? See [README.md](../README.md).
+Looking for architecture, data-model, sequence, and CI/CD diagrams? See [diagrams/README.md](diagrams/README.md).
 
 ## Architecture
 
