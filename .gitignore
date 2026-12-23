@@ -10,3 +10,4 @@ infra/*.tfstate.*
 infra/backend.hcl
 infra/bootstrap/*.tfstate
 infra/bootstrap/*.tfstate.*
+site/assets/
