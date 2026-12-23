@@ -7,6 +7,13 @@
       "source": "obra/superpowers",
       "sourceType": "github"
     },
+    "diagram-design": {
+      "commit": "aadb0331b392a43329d6bae45f5976e22a519a24",
+      "computedHash": "e8038c3df481eb3088bc161179258626e20122eaa26b1600fa121705fe7a6cbe",
+      "skillPath": "skills/diagram-design/SKILL.md",
+      "source": "cathrynlavery/diagram-design",
+      "sourceType": "github"
+    },
     "subagent-driven-development": {
       "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "computedHash": "a0ffb1420e28c615ca447f4c8c74f27da5b8668d725d3e27a83dcadcb8d7aa72",
