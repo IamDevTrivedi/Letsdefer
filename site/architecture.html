@@ -3,14 +3,210 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Architecture — Lets Defer</title>
+    <title>Architecture &amp; tech — Lets Defer</title>
+    <meta name="description" content="How Lets Defer works: AWS Lambda L1 and L2, DynamoDB, EventBridge Scheduler, SQS dead-letter queue, Terraform, and GitHub Actions OIDC.">
+    <meta name="theme-color" content="#2d3142">
+    <link rel="icon" type="image/png" href="assets/letsdefer-logo-512.png">
     <link rel="stylesheet" href="styles.css">
+    <link rel="canonical" href="https://iamdevtrivedi.github.io/Letsdefer/architecture.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Architecture &amp; tech — Lets Defer">
+    <meta property="og:description" content="How Lets Defer works: AWS Lambda L1 and L2, DynamoDB, EventBridge Scheduler, SQS dead-letter queue, Terraform, and GitHub Actions OIDC.">
+    <meta property="og:url" content="https://iamdevtrivedi.github.io/Letsdefer/architecture.html">
+    <meta property="og:image" content="https://iamdevtrivedi.github.io/Letsdefer/assets/letsdefer-logo-description.png">
+    <meta name="twitter:card" content="summary_large_image">
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html" aria-label="Lets Defer home">
+          <img src="assets/letsdefer-logo-512.png" alt="" width="36" height="36">
+          <span>Lets Defer</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="index.html">Overview</a>
+          <a href="architecture.html" aria-current="page">Architecture</a>
+          <a href="privacy.html">Privacy</a>
+          <a class="btn btn-accent" href="https://t.me/letsdefer_bot">Open the bot</a>
+        </nav>
+      </div>
+    </header>
+
     <main id="main">
-      <h1>Architecture</h1>
-      <p>This page is being prepared.</p>
-      <p><a href="index.html">Back to overview</a></p>
+      <section class="page-hero">
+        <div class="wrap">
+          <p class="eyebrow">Architecture &amp; tech</p>
+          <h1>How Lets Defer works under the hood</h1>
+          <p class="lede">A small serverless system on AWS: a webhook Lambda that takes your message, one DynamoDB table that remembers it, and a one-time EventBridge schedule that fires the reminder.</p>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <p class="stat-label">2 Lambdas</p>
+              <p class="stat-note">L1 handles webhooks and commands; L2 delivers reminders.</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-label">1 DynamoDB table</p>
+              <p class="stat-note">Users, defers, and update claims in one table.</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-label">1 schedule per Defer</p>
+              <p class="stat-note">A one-time EventBridge schedule that deletes itself after firing.</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-label">400+ time zones</p>
+              <p class="stat-note">Standard IANA zones with daylight saving handled.</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-label">ap-south-1</p>
+              <p class="stat-note">Every AWS resource lives in Mumbai.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="system" class="section">
+        <div class="wrap">
+          <h2>System at a glance</h2>
+          <figure class="figure">
+            <img src="assets/diagrams/system-architecture.png" alt="System architecture diagram: Telegram reaches Lambda L1 through a Function URL, with DynamoDB, EventBridge Scheduler, Lambda L2, and the failure path." width="2752" height="2040" loading="lazy">
+            <figcaption>Serverless architecture across Telegram, AWS ap-south-1, and the failure path.</figcaption>
+          </figure>
+          <p>Telegram POSTs every update to Lambda L1 through a public Lambda Function URL, guarded by a secret header. L1 checks the header, claims the update ID so a resend changes nothing, routes the command or message, stores each Defer in DynamoDB, and creates one EventBridge schedule. At fire time EventBridge Scheduler invokes Lambda L2 with the Defer ID; L2 reads the record and sends the reminder through the Telegram Bot API. Secrets come from SSM Parameter Store at runtime and are cached per Lambda container.</p>
+        </div>
+      </section>
+
+      <section id="lifecycle" class="section">
+        <div class="wrap">
+          <h2>The life of a Defer</h2>
+          <figure class="figure">
+            <img src="assets/diagrams/defer-sequence.png" alt="Sequence diagram of a Defer's create phase and fire phase across Telegram, Lambda L1, DynamoDB, Scheduler, and Lambda L2." width="2752" height="1920" loading="lazy">
+            <figcaption>Create phase and fire phase across Telegram, L1, DynamoDB, Scheduler, and L2.</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/diagrams/defer-lifecycle.png" alt="State machine diagram showing a Defer moving from Draft to PENDING, then to SENT, DELETED, or FAILED." width="2112" height="1680" loading="lazy">
+            <figcaption>Defer state machine: Draft to PENDING, then SENT, DELETED, or FAILED.</figcaption>
+          </figure>
+          <p>A Defer starts PENDING. L2 marks it SENT after delivery; a Telegram 403 marks it FAILED as undeliverable; deleting marks it DELETED and cancels the schedule. If scheduling fails, L1 removes the new record and tells the user nothing was saved. Delivery errors are retried by Lambda, then land in the SQS dead-letter queue and raise a CloudWatch alarm. Conditional DynamoDB writes ensure each Defer is settled at most once. Reminder text is never logged. Records expire 30 days after fire time through DynamoDB TTL; update claims expire after 24 hours.</p>
+        </div>
+      </section>
+
+      <section id="routing" class="section">
+        <div class="wrap">
+          <h2>Routing and safety in L1</h2>
+          <figure class="figure">
+            <img src="assets/diagrams/l1-routing-flow.png" alt="Flowchart of Lambda L1 validating the webhook secret, claiming each update ID, and routing commands, callbacks, and messages." width="2112" height="1680" loading="lazy">
+            <figcaption>How L1 guards, deduplicates, and routes each Telegram update.</figcaption>
+          </figure>
+          <p>Only private chats are handled; group chats are ignored. Requests without Telegram's webhook secret get a 401 and touch nothing. Each update ID is claimed in DynamoDB for 24 hours, so a resent webhook is a no-op. Commands, inline-button callbacks, and Defer messages each take their own branch, and a user with no time zone gets the zone picker instead.</p>
+        </div>
+      </section>
+
+      <section id="data" class="section">
+        <div class="wrap">
+          <h2>Data model</h2>
+          <figure class="figure">
+            <img src="assets/diagrams/dynamodb-er.png" alt="Entity relationship diagram of the single-table DynamoDB layout for users, defers, and update claims, plus the by-user GSI." width="2112" height="1680" loading="lazy">
+            <figcaption>Single-table layout for users, defers, and update claims, with the by-user GSI.</figcaption>
+          </figure>
+          <p>One DynamoDB table, letsdefer, holds users, defers, and 24-hour update claims under prefixed keys. The by-user GSI lists one user's pending defers soonest first. Per-user Defer numbers come from an atomic counter (deferSeq) on the user record, so two messages arriving at once never share a number.</p>
+        </div>
+      </section>
+
+      <section id="stack" class="section">
+        <div class="wrap">
+          <h2>Tech stack</h2>
+          <div class="stack-grid">
+            <article class="stack-card">
+              <h3>Runtime</h3>
+              <p>Node.js 26 and TypeScript 7.1, with Temporal and Intl for time zones; esbuild bundles each Lambda.</p>
+            </article>
+            <article class="stack-card">
+              <h3>Compute</h3>
+              <p>AWS Lambda (nodejs26.x, arm64): L1 behind a public Function URL, L2 invoked by EventBridge Scheduler.</p>
+            </article>
+            <article class="stack-card">
+              <h3>Database</h3>
+              <p>DynamoDB single-table design with a by-user GSI and TTL cleanup.</p>
+            </article>
+            <article class="stack-card">
+              <h3>Scheduling</h3>
+              <p>Amazon EventBridge Scheduler one-time at(...) expressions in schedule group letsdefer, deleted after completion.</p>
+            </article>
+            <article class="stack-card">
+              <h3>Reliability</h3>
+              <p>SQS dead-letter queue and a CloudWatch alarm (with optional SNS email) for reminders that exhaust retries.</p>
+            </article>
+            <article class="stack-card">
+              <h3>Secrets</h3>
+              <p>SSM Parameter Store SecureString for the BotFather token and a Terraform-generated webhook secret.</p>
+            </article>
+            <article class="stack-card">
+              <h3>Infrastructure as code</h3>
+              <p>Terraform 1.17 with the AWS provider 6.75 and S3 remote state; a bootstrap module creates the state bucket, GitHub OIDC provider, and deploy role.</p>
+            </article>
+            <article class="stack-card">
+              <h3>CI/CD</h3>
+              <p>GitHub Actions with OIDC and no long-lived AWS keys: lint, typecheck, unit tests, DynamoDB Local integration tests, build, Terraform validate, plan and apply, then register the Telegram webhook.</p>
+            </article>
+            <article class="stack-card">
+              <h3>Testing and tooling</h3>
+              <p>Vitest 5.1, DynamoDB Local 3.3.2, and Biome 2.6.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="pipeline" class="section">
+        <div class="wrap">
+          <h2>CI/CD and credentials</h2>
+          <figure class="figure">
+            <img src="assets/diagrams/ci-cd-pipeline.png" alt="CI/CD pipeline diagram of the GitHub Actions check and deploy jobs, including the OIDC gate in front of Terraform apply." width="2752" height="1920" loading="lazy">
+            <figcaption>The check and deploy pipeline, and the OIDC gate in front of Terraform apply.</figcaption>
+          </figure>
+          <figure class="figure">
+            <img src="assets/diagrams/credential-chain.png" alt="Credential chain diagram showing who grants each credential or secret to whom, from local setup to the bootstrap module and runtime." width="2752" height="1920" loading="lazy">
+            <figcaption>Who grants which credential or secret to whom, from local setup to runtime.</figcaption>
+          </figure>
+          <p>Every pull request and push runs the check job: lint, typecheck, unit tests, integration tests, the Lambda build, and Terraform fmt and validate. A push to main also deploys: GitHub Actions assumes the deploy role through OIDC, runs Terraform against S3 remote state, and registers the Telegram webhook. The bootstrap module creates the state bucket, OIDC provider, and deploy role once.</p>
+        </div>
+      </section>
+
+      <section id="decisions" class="section">
+        <div class="wrap">
+          <h2>Design choices worth knowing</h2>
+          <ul>
+            <li>Deterministic date parsing with standard libraries only; no third-party date parser.</li>
+            <li>Reminders must be at least 2 minutes and at most 365 days ahead.</li>
+            <li>One one-time schedule per Defer, auto-deleted after it fires.</li>
+            <li>Webhook updates are deduplicated for 24 hours in DynamoDB.</li>
+            <li>Conditional writes settle each Defer at most once, even if L2 runs twice.</li>
+            <li>Private chats only; reminder text is never logged.</li>
+          </ul>
+          <nav class="closing-links" aria-label="Related pages">
+            <a href="index.html">Back to overview</a>
+            <a href="privacy.html">Read the privacy policy</a>
+          </nav>
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <img src="assets/letsdefer-logo-512.png" alt="" width="36" height="36">
+          <div>
+            <p class="footer-title">Lets Defer</p>
+            <p class="footer-tagline">Text yourself a task with a date and time. Get reminded right on time, in your own time zone.</p>
+          </div>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="index.html">Overview</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="https://t.me/letsdefer_bot">Telegram</a>
+          <a href="https://github.com/IamDevTrivedi/Letsdefer">GitHub</a>
+        </nav>
+      </div>
+    </footer>
   </body>
 </html>
