@@ -1,15 +1,15 @@
 import { MAX_HORIZON_MS, MIN_LEAD_MS } from "../config/settings.ts";
 
-export const FORMAT_EXAMPLE = "25 Dec 6:00pm call the bank";
+export const EXAMPLE = "Call the bank tomorrow at 6pm";
+export const EXAMPLES = [EXAMPLE, "Pay rent on 1 Jan at 9am", "Stand up and stretch in 30 minutes"];
 
 export const helpText = [
-  "Send a task with a date and time, and I'll remind you then.",
+  "Send me a task and when you want to be reminded. I'll work out the time.",
   "",
-  "Write the date first, then the time, then the task:",
-  FORMAT_EXAMPLE,
-  "25 Dec 2027 9:00am renew my passport",
+  ...EXAMPLES,
   "",
-  "The year is optional. Without am or pm, the time is read as 24-hour.",
+  "Times are in your time zone. Write 6pm, 6 PM or 18:00.",
+  "A day without a time means 12 PM that day.",
   "",
   "Commands:",
   "/start - say hello and see how it works",
@@ -22,8 +22,8 @@ export const helpText = [
 ].join("\n");
 
 export const startTextNewUser =
-  "I'm Lets Defer. Send me a task with a date and time, and I'll remind you then.\n\nFirst, pick your time zone:";
-export const startTextReturningUser = `Welcome back. Send a task like:\n${FORMAT_EXAMPLE}\n\nSend /help for all commands.`;
+  "I'm Lets Defer. Send me a task and when you want to be reminded, and I'll remind you then.\n\nFirst, pick your time zone:";
+export const startTextReturningUser = `Welcome back. Send a task like:\n${EXAMPLE}\n\nSend /help for all commands.`;
 export const changeTimezoneIntro = "Pick your new time zone:";
 export const needsTimezoneIntro = "Let's set your time zone first:";
 export const zonePickerTitle = (pageNumber: number, pageCount: number) =>
@@ -31,10 +31,10 @@ export const zonePickerTitle = (pageNumber: number, pageCount: number) =>
 export const zoneSet = (zone: string) =>
   `Time zone set to ${zone}. New defers use it; the ones you already set keep their time.`;
 export const zoneSetWelcome = (zone: string) =>
-  `Time zone set to ${zone}.\n\nNow send your first defer, for example:\n${FORMAT_EXAMPLE}`;
-export const noDateText = `I couldn't read a date and time in that. Start with the date, then the time, like:\n${FORMAT_EXAMPLE}`;
-export const noTaskText = `What should I remind you about? Add it after the time, like:\n${FORMAT_EXAMPLE}`;
-export const recurringText = `I can't repeat a reminder yet, only send it once. Send one time, like:\n${FORMAT_EXAMPLE}`;
+  `Time zone set to ${zone}.\n\nNow send your first defer, for example:\n${EXAMPLE}`;
+export const noDateText = `I couldn't read a complete date and time in that. Try something like:\n${EXAMPLE}`;
+export const noTaskText = `I found the time, but not the task. Tell me what to remind you about, like:\n${EXAMPLE}`;
+export const recurringText = `I can't repeat a reminder yet, only send it once. Send one time, like:\n${EXAMPLE}`;
 export const inThePastText = (localLabel: string) => `${localLabel} has already passed.`;
 export const tooSoonText = `That's too close to now. Pick a time at least ${MIN_LEAD_MS / 60_000} minutes ahead.`;
 export const tooFarText = `That's too far ahead. Pick a time within ${MAX_HORIZON_MS / 86_400_000} days.`;
@@ -45,7 +45,7 @@ export const scheduleFailedText =
   "That didn't go through, so nothing was saved. Please send it again.";
 export const genericFailureText = "Something went wrong. Please try again.";
 export const reminderText = (task: string) => `Reminder: ${task}`;
-export const noPendingDefersText = `You have no defers yet. Send one like:\n${FORMAT_EXAMPLE}`;
+export const noPendingDefersText = `You have no defers yet. Send one like:\n${EXAMPLE}`;
 export const listHeaderText = "Your upcoming defers:";
 export const deferListItemText = (label: string, task: string, when: string) =>
   `${label}  ${task} - ${when}`;

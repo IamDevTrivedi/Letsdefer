@@ -1,6 +1,6 @@
 # Lets Defer
 
-Text yourself a task with a date and time on Telegram. Get reminded right on time, in your own time zone.
+Text yourself a task and a time on Telegram, in plain words. Get reminded right on time, in your own time zone.
 
 <p align="center">
   <a href="https://t.me/letsdefer_bot"><img src="docs/assets/letsdefer-logo-512.png" alt="Lets Defer logo" width="96" /></a>
@@ -34,21 +34,23 @@ Text yourself a task with a date and time on Telegram. Get reminded right on tim
 
 1. Open [@letsdefer_bot](https://t.me/letsdefer_bot) and tap **Start**.
 2. Pick your time zone from the list.
-3. Send a task starting with a date and time:
+3. Send a task and when you want to be reminded:
 
 ```text
-25 Dec 6:00pm call the bank
-25 Dec 2026 18:00 pay the rent
+Remind me to sleep at 11pm today
+Call the bank tomorrow at 6pm
+Pay rent on 1 Jan at 9am
+Stand up and stretch in 30 minutes
 ```
 
-Format: `DD MMM [YYYY] HH:MM[am|pm] your task`
+Times are in your time zone: `6pm`, `6 PM` and `18:00` all work. A day without a time means 12 PM that day.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `/start` | Welcome and quick format guide |
-| `/help` | Show message format and commands |
+| `/start` | Welcome and examples |
+| `/help` | Show examples and commands |
 | `/list` | Show pending reminders, soonest first, each with its number |
 | `/mytime` | Show the current time, in your time zone and in UTC |
 | `/changetimezone` | Update your time zone for new reminders |

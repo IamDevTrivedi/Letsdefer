@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { parseDeferMessage } from "../defer/parser.ts";
+import { TEST_NOW } from "../test-support/fakes.ts";
 import {
   allDefersDeletedText,
   deferScheduledText,
+  EXAMPLES,
   helpText,
   inThePastText,
   listFooterText,
@@ -41,7 +44,7 @@ describe("bot copy", () => {
     );
   });
 
-  it("lists every command in the help, with a second example that carries a year", () => {
+  it("lists every command in the help, after examples in plain words", () => {
     for (const command of [
       "/start",
       "/mytime",
@@ -53,6 +56,15 @@ describe("bot copy", () => {
     ]) {
       expect(helpText).toContain(`${command} - `);
     }
-    expect(helpText).toContain("25 Dec 2027 9:00am renew my passport");
+    for (const example of EXAMPLES) {
+      expect(helpText).toContain(example);
+    }
+    expect(helpText).toContain("A day without a time means 12 PM that day.");
+  });
+
+  it("shows only examples the parser reads", () => {
+    for (const example of EXAMPLES) {
+      expect(parseDeferMessage(example, TEST_NOW, "Asia/Kolkata")).toMatchObject({ ok: true });
+    }
   });
 });
