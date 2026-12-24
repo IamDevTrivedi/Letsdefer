@@ -105,6 +105,20 @@ describe("Telegram client", () => {
     });
   });
 
+  it("names the reason when the connection itself fails", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockRejectedValue(
+        Object.assign(new TypeError("fetch failed"), { cause: new Error("read ECONNRESET") }),
+      );
+    await expect(
+      createTelegramClient("123:ABC", fetchImpl).sendMessage(99, "hi"),
+    ).rejects.toMatchObject({
+      status: 0,
+      description: "fetch failed: read ECONNRESET",
+    });
+  });
+
   it("treats 'message is not modified' as success when editing", async () => {
     const telegram = createTelegramClient(
       "123:ABC",

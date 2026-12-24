@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { REGISTER_ATTEMPTS } from "../config/settings.ts";
 import { TelegramApiError } from "./client.ts";
 import { registerBot } from "./register.ts";
 
@@ -9,9 +10,25 @@ const refused = () =>
     JSON.stringify({ ok: false, error_code: 400, description: "Bad Request: bad webhook" }),
     { status: 400 },
   );
-const stub = (...responses: Response[]) => {
+const lostConnection = () =>
+  Object.assign(new TypeError("fetch failed"), { cause: new Error("read ECONNRESET") });
+const rateLimited = (retryAfterSeconds: number) =>
+  new Response(
+    JSON.stringify({
+      ok: false,
+      error_code: 429,
+      description: "Too Many Requests: retry after 7",
+      parameters: { retry_after: retryAfterSeconds },
+    }),
+    { status: 429 },
+  );
+const telegramError = () => new Response("Internal Server Error", { status: 500 });
+const stub = (...outcomes: (Response | Error)[]) => {
   const fetchImpl = vi.fn<typeof fetch>();
-  for (const response of responses) fetchImpl.mockResolvedValueOnce(response);
+  for (const outcome of outcomes) {
+    if (outcome instanceof Error) fetchImpl.mockRejectedValueOnce(outcome);
+    else fetchImpl.mockResolvedValueOnce(outcome);
+  }
   return fetchImpl;
 };
 const requests = (fetchImpl: ReturnType<typeof stub>) =>
@@ -55,5 +72,62 @@ describe("registerBot", () => {
       TelegramApiError,
     );
     expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["the webhook", [lostConnection(), ok(true), ok(true)]],
+    ["the command menu", [ok(true), lostConnection(), ok(true)]],
+    ["a rate limit", [rateLimited(1), ok(true), ok(true)]],
+    ["an error on Telegram's side", [ok(true), telegramError(), ok(true)]],
+  ])("tries again after %s fails, and only that call", async (_failure, outcomes) => {
+    const fetchImpl = stub(...outcomes);
+    await expect(
+      registerBot("123:ABC", WEBHOOK_URL, "s3cret", fetchImpl, 0),
+    ).resolves.toBeUndefined();
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it("gives up after three lost connections and reports the reason", async () => {
+    const fetchImpl = stub(lostConnection(), lostConnection(), lostConnection());
+    await expect(registerBot("123:ABC", WEBHOOK_URL, "s3cret", fetchImpl, 0)).rejects.toMatchObject(
+      {
+        status: 0,
+        description: "fetch failed: read ECONNRESET",
+      },
+    );
+    expect(fetchImpl).toHaveBeenCalledTimes(REGISTER_ATTEMPTS);
+  });
+
+  it("waits two seconds before the second try and four before the third", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchImpl = stub(lostConnection(), lostConnection(), ok(true), ok(true));
+      const registering = registerBot("123:ABC", WEBHOOK_URL, "s3cret", fetchImpl);
+      await vi.advanceTimersByTimeAsync(1999);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(3999);
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(registering).resolves.toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("waits as long as Telegram asks after a rate limit", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchImpl = stub(rateLimited(7), ok(true), ok(true));
+      const registering = registerBot("123:ABC", WEBHOOK_URL, "s3cret", fetchImpl);
+      await vi.advanceTimersByTimeAsync(6999);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(registering).resolves.toBeUndefined();
+      expect(fetchImpl).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

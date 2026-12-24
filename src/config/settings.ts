@@ -9,3 +9,5 @@ export const LIST_MAX_ITEMS = 15;
 export const LIST_QUERY_PAGE_SIZE = 50;
 export const LIST_TASK_MAX_CHARS = 80;
 export const TELEGRAM_API_TIMEOUT_MS = 5_000;
+export const REGISTER_ATTEMPTS = 3;
+export const REGISTER_RETRY_DELAY_MS = 2_000;

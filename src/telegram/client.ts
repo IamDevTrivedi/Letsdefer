@@ -61,7 +61,9 @@ export const callTelegramApi = async (
     });
   } catch (error) {
     const description = error instanceof Error ? error.message : String(error);
-    throw new TelegramApiError(0, description);
+    const reason =
+      error instanceof Error && error.cause instanceof Error ? error.cause.message : "";
+    throw new TelegramApiError(0, reason ? `${description}: ${reason}` : description);
   }
 
   const body = (await response.json().catch(() => undefined)) as TelegramApiResponse | undefined;

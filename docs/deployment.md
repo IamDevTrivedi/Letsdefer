@@ -56,7 +56,7 @@ All AWS resources live in `ap-south-1`.
 
    GitHub Actions runs `.github/workflows/ci.yml`:
    - `check` runs lint, typecheck, unit tests, DynamoDB Local integration tests, the Lambda build, `terraform fmt -check -recursive`, and `terraform validate` for `infra` and `infra/bootstrap`.
-   - On pushes to `main` (never on pull requests), after `check` passes, `deploy` assumes `AWS_DEPLOY_ROLE_ARN` via OIDC, builds the bundles, writes `infra/backend.hcl` from `TF_STATE_BUCKET`, runs `terraform init -backend-config=backend.hcl -lockfile=readonly -input=false`, `terraform plan`, and `terraform apply`, then runs `scripts/register-bot.ts` with `l1_function_url` to register the Telegram webhook and command menu.
+   - On pushes to `main` (never on pull requests), after `check` passes, `deploy` assumes `AWS_DEPLOY_ROLE_ARN` via OIDC, builds the bundles, writes `infra/backend.hcl` from `TF_STATE_BUCKET`, runs `terraform init -backend-config=backend.hcl -lockfile=readonly -input=false`, `terraform plan`, and `terraform apply`, then runs `scripts/register-bot.ts` with `l1_function_url` to register the Telegram webhook and command menu. Each of those two calls is tried up to three times, waiting two seconds and then four, when the connection drops or Telegram answers with a rate limit or an error of its own; a refusal such as a bad webhook URL is not retried.
 
 ## Local development
 
