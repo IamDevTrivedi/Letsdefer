@@ -1,5 +1,6 @@
 import type { Deps } from "../bot/deps.ts";
-import { reminderText } from "../bot/messages.ts";
+import { reminderText, snoozeButton } from "../bot/messages.ts";
+import { SNOOZE_CALLBACK_PREFIX } from "../defer/snooze.ts";
 import { taskOf } from "../defer/task.ts";
 import { TelegramApiError } from "../telegram/client.ts";
 
@@ -21,7 +22,7 @@ export async function deliverDefer(deps: DeliveryDeps, deferID: string): Promise
     await deps.telegram.sendMessage(
       record.telegramID,
       reminderText(taskOf(record)),
-      undefined,
+      [[{ text: snoozeButton, callbackData: `${SNOOZE_CALLBACK_PREFIX}${deferID}` }]],
       record.sourceMessageID,
     );
   } catch (error) {

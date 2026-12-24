@@ -40,6 +40,12 @@ export interface DeferRepository {
     failureReason?: string,
   ): Promise<boolean>;
   remove(deferID: string): Promise<void>;
+  rescheduleIfSent(
+    deferID: string,
+    fireAt: number,
+    fireAtUtc: string,
+    nowIso: string,
+  ): Promise<boolean>;
   listPending(telegramID: number): Promise<DeferRecord[]>;
 }
 

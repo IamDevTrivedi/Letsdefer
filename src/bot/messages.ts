@@ -1,4 +1,4 @@
-import { MAX_HORIZON_MS, MIN_LEAD_MS } from "../config/settings.ts";
+import { MAX_HORIZON_MS, MIN_LEAD_MS, SNOOZE_MS } from "../config/settings.ts";
 
 export const EXAMPLE = "Call the bank tomorrow at 6pm";
 export const EXAMPLES = [EXAMPLE, "Pay rent on 1 Jan at 9am", "Stand up and stretch in 30 minutes"];
@@ -10,6 +10,7 @@ export const helpText = [
   "",
   "Times are in your time zone. Write 6pm, 6 PM or 18:00.",
   "A day without a time means 12 PM that day.",
+  `Every reminder comes with a Snooze button that moves it ${SNOOZE_MS / 60_000} minutes later.`,
   "",
   "Commands:",
   "/start - say hello and see how it works",
@@ -45,6 +46,10 @@ export const scheduleFailedText =
   "That didn't go through, so nothing was saved. Please send it again.";
 export const genericFailureText = "Something went wrong. Please try again.";
 export const reminderText = (task: string) => `Reminder: ${task}`;
+export const snoozeButton = `Snooze ${SNOOZE_MS / 60_000} minutes`;
+export const snoozedText = (when: string) => `OK. I'll remind you again ${when}.`;
+export const snoozeFailedText = "That didn't go through. Please press the button again.";
+export const snoozeUnavailableText = "That reminder can't be snoozed anymore.";
 export const noPendingDefersText = `You have no defers yet. Send one like:\n${EXAMPLE}`;
 export const listHeaderText = "Your upcoming defers:";
 export const deferListItemText = (label: string, task: string, when: string) =>

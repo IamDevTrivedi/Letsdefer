@@ -1,4 +1,5 @@
 import { MAX_HORIZON_MS, MIN_LEAD_MS } from "../config/settings.ts";
+import { atExpressionTime } from "../scheduling/atTime.ts";
 import { wallTimeToEpochMs } from "../timezone/convert.ts";
 import { formatLocal } from "../timezone/format.ts";
 import type { ParsedDefer } from "./parser.ts";
@@ -38,9 +39,6 @@ export function resolveFireTime(
 
   return {
     ok: true,
-    fire: {
-      epochMs,
-      atExpressionTime: new Date(epochMs).toISOString().slice(0, 19),
-    },
+    fire: { epochMs, atExpressionTime: atExpressionTime(epochMs) },
   };
 }

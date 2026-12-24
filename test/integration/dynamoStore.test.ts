@@ -121,6 +121,34 @@ describe("DynamoDB repositories against DynamoDB Local", () => {
     });
   });
 
+  it("moves a SENT defer back to PENDING with a new time, once", async () => {
+    const fireAt = Date.parse("2026-12-25T12:30:00.000Z");
+    await defers.create(aDefer({ deferID: "snoozed", telegramID: 79, status: "SENT", fireAt }));
+    await defers.create(aDefer({ deferID: "later", telegramID: 79, fireAt: fireAt + 60_000 }));
+    expect(
+      await defers.rescheduleIfSent(
+        "snoozed",
+        fireAt + 120_000,
+        "2026-12-25T12:32:00.000Z",
+        "2026-12-25T12:30:00.000Z",
+      ),
+    ).toBe(true);
+    expect(await defers.get("snoozed")).toMatchObject({
+      status: "PENDING",
+      fireAt: fireAt + 120_000,
+      fireAtUtc: "2026-12-25T12:32:00.000Z",
+      updatedAt: "2026-12-25T12:30:00.000Z",
+    });
+    // The list is read through the by-user index, so the index has to see the new time.
+    expect((await defers.listPending(79)).map((defer) => defer.deferID)).toEqual([
+      "later",
+      "snoozed",
+    ]);
+    expect(await defers.rescheduleIfSent("snoozed", 1, "2027-01-15T08:00:00.000Z", "now")).toBe(
+      false,
+    );
+  });
+
   it("removes a defer", async () => {
     await defers.create(aDefer({ deferID: "gone" }));
     await defers.remove("gone");

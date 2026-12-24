@@ -8,6 +8,8 @@ import {
   helpText,
   inThePastText,
   listFooterText,
+  snoozeButton,
+  snoozedText,
   tooFarText,
   tooSoonText,
 } from "./messages.ts";
@@ -28,6 +30,15 @@ describe("bot copy", () => {
     expect(deferScheduledText("call the bank", "tomorrow at 6 PM", "#12")).toBe(
       'Got it. I\'ll remind you about "call the bank" tomorrow at 6 PM.\n\nDefer #12',
     );
+  });
+
+  it("confirms a snooze with the new time", () => {
+    expect(snoozedText("today at 6:05 PM")).toBe("OK. I'll remind you again today at 6:05 PM.");
+  });
+
+  it("names the snooze length in the button and in the help", () => {
+    expect(snoozeButton).toBe("Snooze 5 minutes");
+    expect(helpText).toContain("Snooze button that moves it 5 minutes later");
   });
 
   it("shows /delete with a real number, or without one", () => {

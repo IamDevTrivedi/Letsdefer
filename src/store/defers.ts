@@ -76,6 +76,34 @@ export const createDynamoDefers = (options: {
       }
     },
 
+    async rescheduleIfSent(deferID, fireAt, fireAtUtc, nowIso) {
+      try {
+        await client.send(
+          new UpdateCommand({
+            TableName: tableName,
+            Key: { pk: deferKey(deferID) },
+            ConditionExpression: "#status = :sent",
+            UpdateExpression:
+              "SET #status = :pending, fireAt = :fireAt, fireAtUtc = :fireAtUtc, updatedAt = :now",
+            ExpressionAttributeNames: { "#status": "status" },
+            ExpressionAttributeValues: {
+              ":sent": "SENT",
+              ":pending": "PENDING",
+              ":fireAt": fireAt,
+              ":fireAtUtc": fireAtUtc,
+              ":now": nowIso,
+            },
+          }),
+        );
+        return true;
+      } catch (error) {
+        if (error instanceof ConditionalCheckFailedException) {
+          return false;
+        }
+        throw error;
+      }
+    },
+
     async remove(deferID) {
       await client.send(
         new DeleteCommand({

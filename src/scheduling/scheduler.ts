@@ -40,7 +40,8 @@ export function createEventBridgeDeferScheduler(
           ScheduleExpression: `at(${atExpressionTime})`,
           ActionAfterCompletion: "DELETE",
           FlexibleTimeWindow: { Mode: "OFF" },
-          ClientToken: deferID,
+          // One token per fire time: Scheduler refuses a reused token that comes with a different time.
+          ClientToken: `${deferID}-${atExpressionTime.replace(/\D/g, "")}`,
           Target: {
             Arn: target.functionArn,
             RoleArn: target.roleArn,

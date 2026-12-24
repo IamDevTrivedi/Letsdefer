@@ -28,6 +28,7 @@ Text yourself a task and a time on Telegram, in plain words. Get reminded right 
 - **Time zone aware.** Pick from 400+ standard time zones once; every reminder fires at the right local moment (DST included).
 - **Clear reminders.** When a Defer is due, you get `Reminder: <your task>`.
 - **Replies to your message.** The reminder is sent as a reply to the message that set it, so the context is one tap away.
+- **Snooze.** Every reminder carries a button that moves it 5 minutes later. Press it as often as you like.
 - **One-tap cancel.** Every confirmation carries a short number, like `#12`, and a Delete button.
 - **Private by design.** Direct messages only; reminder text is never logged.
 
@@ -45,6 +46,8 @@ Stand up and stretch in 30 minutes
 ```
 
 Times are in your time zone: `6pm`, `6 PM` and `18:00` all work. A day without a time means 12 PM that day.
+
+When a reminder arrives, it is a reply to your message and carries a **Snooze 5 minutes** button.
 
 ## Commands
 

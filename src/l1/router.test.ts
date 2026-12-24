@@ -7,6 +7,7 @@ import {
   listHeaderText,
   needsTimezoneIntro,
   noDefersToDeleteText,
+  snoozeUnavailableText,
   startTextNewUser,
   startTextReturningUser,
 } from "../bot/messages.ts";
@@ -141,7 +142,8 @@ describe("routeUpdate", () => {
   it("routes button presses", async () => {
     const deps = createTestDeps();
     await routeUpdate(deps, press("del|9-1"));
-    expect(deps.telegram.answers).toEqual([deferNotFoundText]);
+    await routeUpdate(deps, press("snooze|9-1"));
+    expect(deps.telegram.answers).toEqual([deferNotFoundText, snoozeUnavailableText]);
     await routeUpdate(deps, press("tz|Asia/Kolkata"));
     expect(await deps.users.get(9)).toMatchObject({ timezone: "Asia/Kolkata" });
   });

@@ -34,13 +34,23 @@ describe("EventBridge DeferScheduler", () => {
       ScheduleExpression: "at(2026-12-25T12:30:00)",
       ActionAfterCompletion: "DELETE",
       FlexibleTimeWindow: { Mode: "OFF" },
-      ClientToken: "abc-123",
+      ClientToken: "abc-123-20261225123000",
       Target: {
         Arn: target.functionArn,
         RoleArn: target.roleArn,
         Input: JSON.stringify({ deferID: "abc-123" }),
       },
     });
+  });
+
+  it("uses a different token for each fire time, so a snoozed defer can be scheduled again", async () => {
+    const { send, scheduler } = stubScheduler();
+    await scheduler.create("abc-123", "2026-12-25T12:30:00");
+    await scheduler.create("abc-123", "2026-12-25T12:35:00");
+    const tokens = send.mock.calls.map(
+      (call) => (call[0] as CreateScheduleCommand).input.ClientToken,
+    );
+    expect(tokens).toEqual(["abc-123-20261225123000", "abc-123-20261225123500"]);
   });
 
   it("cancel deletes the schedule", async () => {

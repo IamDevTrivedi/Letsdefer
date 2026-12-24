@@ -3,13 +3,17 @@ import { TelegramApiError } from "../telegram/client.ts";
 import { aDefer, createTestDeps } from "../test-support/fakes.ts";
 import { deliverDefer } from "./deliver.ts";
 
+const SNOOZE_BUTTON = [[{ text: "Snooze 5 minutes", callbackData: "snooze|d9" }]];
+
 describe("deliverDefer", () => {
-  it("sends the task as a reminder, then marks the defer sent", async () => {
+  it("sends the task as a reminder with a Snooze button, then marks the defer sent", async () => {
     const deps = createTestDeps();
     await deps.defers.create(aDefer({ deferID: "d9" }));
     deps.now.set(Date.parse("2026-12-25T12:30:05.000Z"));
     expect(await deliverDefer(deps, "d9")).toBe("sent");
-    expect(deps.telegram.sent).toEqual([{ chatID: 9, text: "Reminder: call the bank" }]);
+    expect(deps.telegram.sent).toEqual([
+      { chatID: 9, text: "Reminder: call the bank", keyboard: SNOOZE_BUTTON },
+    ]);
     expect(await deps.defers.get("d9")).toMatchObject({
       status: "SENT",
       updatedAt: "2026-12-25T12:30:05.000Z",
@@ -21,7 +25,7 @@ describe("deliverDefer", () => {
     await deps.defers.create(aDefer({ deferID: "d9", sourceMessageID: 4100 }));
     expect(await deliverDefer(deps, "d9")).toBe("sent");
     expect(deps.telegram.sent).toEqual([
-      { chatID: 9, text: "Reminder: call the bank", replyTo: 4100 },
+      { chatID: 9, text: "Reminder: call the bank", keyboard: SNOOZE_BUTTON, replyTo: 4100 },
     ]);
   });
 
@@ -30,7 +34,7 @@ describe("deliverDefer", () => {
     await deps.defers.create(aDefer({ deferID: "d9", task: "call the bank\nask about fees" }));
     expect(await deliverDefer(deps, "d9")).toBe("sent");
     expect(deps.telegram.sent).toEqual([
-      { chatID: 9, text: "Reminder: call the bank\nask about fees" },
+      { chatID: 9, text: "Reminder: call the bank\nask about fees", keyboard: SNOOZE_BUTTON },
     ]);
   });
 
@@ -38,7 +42,9 @@ describe("deliverDefer", () => {
     const deps = createTestDeps();
     await deps.defers.create(aDefer({ deferID: "d9", task: undefined, message: "anything" }));
     expect(await deliverDefer(deps, "d9")).toBe("sent");
-    expect(deps.telegram.sent).toEqual([{ chatID: 9, text: "Reminder: anything" }]);
+    expect(deps.telegram.sent).toEqual([
+      { chatID: 9, text: "Reminder: anything", keyboard: SNOOZE_BUTTON },
+    ]);
   });
 
   it("sends nothing for an unknown defer", async () => {

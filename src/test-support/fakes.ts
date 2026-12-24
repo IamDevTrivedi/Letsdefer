@@ -214,6 +214,14 @@ const createFakeDeferRepository = (): DeferRepository => {
       });
       return true;
     },
+    async rescheduleIfSent(deferID, fireAt, fireAtUtc, nowIso) {
+      const existing = rows.get(deferID);
+      if (existing?.status !== "SENT") {
+        return false;
+      }
+      rows.set(deferID, { ...existing, status: "PENDING", fireAt, fireAtUtc, updatedAt: nowIso });
+      return true;
+    },
     async remove(deferID) {
       rows.delete(deferID);
     },

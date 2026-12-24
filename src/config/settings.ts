@@ -1,4 +1,5 @@
 export const MIN_LEAD_MS = 120_000;
+export const SNOOZE_MS = 5 * 60_000;
 export const MAX_HORIZON_MS = 365 * 24 * 60 * 60 * 1000;
 export const RETENTION_SECONDS = 30 * 24 * 60 * 60;
 export const UPDATE_DEDUPE_SECONDS = 24 * 60 * 60;

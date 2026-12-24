@@ -30,6 +30,21 @@ describe("test fakes", () => {
     expect((await defers.listPending(9)).map((defer) => defer.deferID)).toEqual(["soon", "late"]);
   });
 
+  it("moves a SENT defer back to PENDING with a new time, once", async () => {
+    const { defers } = createTestDeps();
+    await defers.create(aDefer({ status: "SENT" }));
+    expect(
+      await defers.rescheduleIfSent("9-1", 1_800_000_000_000, "2027-01-15T08:00:00.000Z", "now"),
+    ).toBe(true);
+    expect(await defers.get("9-1")).toMatchObject({
+      status: "PENDING",
+      fireAt: 1_800_000_000_000,
+      fireAtUtc: "2027-01-15T08:00:00.000Z",
+      updatedAt: "now",
+    });
+    expect(await defers.rescheduleIfSent("9-1", 1, "x", "now")).toBe(false);
+  });
+
   it("claims an update id once", async () => {
     const { updates } = createTestDeps();
     expect(await updates.claim(841234567, TEST_NOW)).toBe(true);

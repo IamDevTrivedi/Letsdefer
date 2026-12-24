@@ -9,6 +9,7 @@ import {
 import { DELETE_CALLBACK_PREFIX, handleDeferMessage } from "../defer/create.ts";
 import { handleDeleteCallback, handleDeleteCommand } from "../defer/delete.ts";
 import { handleListCommand } from "../defer/list.ts";
+import { handleSnoozeCallback, SNOOZE_CALLBACK_PREFIX } from "../defer/snooze.ts";
 import type { Update } from "../telegram/types.ts";
 import { handleMyTimeCommand } from "../timezone/mytime.ts";
 import { handleZoneCallback, sendZonePicker } from "../timezone/picker.ts";
@@ -34,7 +35,9 @@ export async function routeUpdate(deps: Deps, update: Update): Promise<void> {
     if (query.message && query.message.chat.type !== "private") {
       return;
     }
-    if (query.data.startsWith(DELETE_CALLBACK_PREFIX)) {
+    if (query.data.startsWith(SNOOZE_CALLBACK_PREFIX)) {
+      await handleSnoozeCallback(deps, query, query.data.slice(SNOOZE_CALLBACK_PREFIX.length));
+    } else if (query.data.startsWith(DELETE_CALLBACK_PREFIX)) {
       await handleDeleteCallback(deps, query, query.data.slice(DELETE_CALLBACK_PREFIX.length));
     } else {
       await handleZoneCallback(deps, query);
