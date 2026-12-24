@@ -2,7 +2,12 @@ import { TELEGRAM_API_TIMEOUT_MS } from "../config/settings.ts";
 import type { InlineKeyboard } from "./types.ts";
 
 export type Telegram = {
-  sendMessage(chatID: number, text: string, keyboard?: InlineKeyboard): Promise<number>;
+  sendMessage(
+    chatID: number,
+    text: string,
+    keyboard?: InlineKeyboard,
+    replyToMessageID?: number,
+  ): Promise<number>;
   editMessageText(
     chatID: number,
     messageID: number,
@@ -73,12 +78,21 @@ export const createTelegramClient = (
   botToken: string,
   fetchImpl: typeof fetch = fetch,
 ): Telegram => ({
-  async sendMessage(chatID, text, keyboard) {
+  async sendMessage(chatID, text, keyboard, replyToMessageID) {
     const payload = {
       chat_id: chatID,
       text,
       link_preview_options: { is_disabled: true },
       ...(keyboard !== undefined ? { reply_markup: toReplyMarkup(keyboard) } : {}),
+      // Sent even if the message is gone: the reminder matters more than the reply.
+      ...(replyToMessageID !== undefined
+        ? {
+            reply_parameters: {
+              message_id: replyToMessageID,
+              allow_sending_without_reply: true,
+            },
+          }
+        : {}),
     };
     const result = (await callTelegramApi(botToken, "sendMessage", payload, fetchImpl)) as {
       message_id: number;

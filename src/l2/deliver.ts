@@ -18,7 +18,12 @@ export async function deliverDefer(deps: DeliveryDeps, deferID: string): Promise
   }
 
   try {
-    await deps.telegram.sendMessage(record.telegramID, reminderText(taskOf(record)));
+    await deps.telegram.sendMessage(
+      record.telegramID,
+      reminderText(taskOf(record)),
+      undefined,
+      record.sourceMessageID,
+    );
   } catch (error) {
     if (error instanceof TelegramApiError && error.status === 403) {
       const nowIso = new Date(deps.now()).toISOString();

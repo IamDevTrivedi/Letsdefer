@@ -44,6 +44,15 @@ describe("Telegram client", () => {
     });
   });
 
+  it("sendMessage replies to a message when given its id, and still sends if that message is gone", async () => {
+    const fetchImpl = stubFetch(ok({ message_id: 44 }));
+    await createTelegramClient("123:ABC", fetchImpl).sendMessage(99, "hello", undefined, 4100);
+    expect(bodyOf(fetchImpl).reply_parameters).toEqual({
+      message_id: 4100,
+      allow_sending_without_reply: true,
+    });
+  });
+
   it("editMessageText posts the chat, the message id, the text and the keyboard", async () => {
     const fetchImpl = stubFetch(ok(true));
     await createTelegramClient("123:ABC", fetchImpl).editMessageText(99, 7, "new text", []);

@@ -16,6 +16,15 @@ describe("deliverDefer", () => {
     });
   });
 
+  it("sends the reminder as a reply to the message that set the defer", async () => {
+    const deps = createTestDeps();
+    await deps.defers.create(aDefer({ deferID: "d9", sourceMessageID: 4100 }));
+    expect(await deliverDefer(deps, "d9")).toBe("sent");
+    expect(deps.telegram.sent).toEqual([
+      { chatID: 9, text: "Reminder: call the bank", replyTo: 4100 },
+    ]);
+  });
+
   it("keeps every line of a task that runs over several", async () => {
     const deps = createTestDeps();
     await deps.defers.create(aDefer({ deferID: "d9", task: "call the bank\nask about fees" }));

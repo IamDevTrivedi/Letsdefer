@@ -44,6 +44,16 @@ describe("test fakes", () => {
     expect(await users.nextDeferNumber(10)).toBe(1);
   });
 
+  it("records the message a reply points at", async () => {
+    const { telegram } = createTestDeps();
+    await telegram.sendMessage(9, "Reminder: sleep", undefined, 4100);
+    await telegram.sendMessage(9, "hello");
+    expect(telegram.sent).toEqual([
+      { chatID: 9, text: "Reminder: sleep", replyTo: 4100 },
+      { chatID: 9, text: "hello" },
+    ]);
+  });
+
   it("records callback answer text", async () => {
     const { telegram } = createTestDeps();
     await telegram.answerCallbackQuery("cb-1", "Done");

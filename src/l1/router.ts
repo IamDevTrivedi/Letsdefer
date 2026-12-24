@@ -101,5 +101,5 @@ export async function routeUpdate(deps: Deps, update: Update): Promise<void> {
     await sendZonePicker(deps, chatID, needsTimezoneIntro);
     return;
   }
-  await handleDeferMessage(deps, user, chatID, text);
+  await handleDeferMessage(deps, user, chatID, text, message.messageId);
 }

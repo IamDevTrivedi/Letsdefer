@@ -73,7 +73,7 @@ describe("routeUpdate", () => {
     expect(deps.scheduler.created).toEqual([]);
   });
 
-  it("schedules a message for a known user and answers with the task, the time and the number", async () => {
+  it("schedules a message for a known user, answers with the task, the time and the number, and keeps the message id", async () => {
     const deps = await knownUser();
     await routeUpdate(deps, say("25 Dec 6:00pm call the bank"));
     expect(deps.telegram.sent[0]).toEqual({
@@ -81,6 +81,7 @@ describe("routeUpdate", () => {
       text: 'Got it. I\'ll remind you about "call the bank" Friday at 6 PM.\n\nDefer #1',
       keyboard: [[{ text: "Delete", callbackData: "del|9-1" }]],
     });
+    expect(await deps.defers.get("9-1")).toMatchObject({ sourceMessageID: 5 });
   });
 
   it("introduces itself, with the picker for a new user and without it afterwards", async () => {

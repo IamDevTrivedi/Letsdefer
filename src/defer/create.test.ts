@@ -24,7 +24,8 @@ const GOOD = "25 Dec 6:00pm call the bank";
 // 6 PM on Friday 25 December in Kolkata: three days after the fakes' clock starts.
 const ACK = 'Got it. I\'ll remind you about "call the bank" Friday at 6 PM.\n\nDefer #1';
 const FIRE_AT = Date.parse("2026-12-25T12:30:00.000Z");
-const schedule = (deps: TestDeps, text: string) => handleDeferMessage(deps, user, CHAT, text);
+// Every message arrives as Telegram message 77.
+const schedule = (deps: TestDeps, text: string) => handleDeferMessage(deps, user, CHAT, text, 77);
 
 describe("handleDeferMessage", () => {
   it("saves the defer, then schedules it, then acknowledges with the task, the time and its number", async () => {
@@ -59,6 +60,7 @@ describe("handleDeferMessage", () => {
       telegramID: 9,
       message: GOOD,
       task: "call the bank",
+      sourceMessageID: 77,
       fireAt: FIRE_AT,
       fireAtUtc: "2026-12-25T12:30:00.000Z",
       status: "PENDING",
@@ -96,6 +98,7 @@ describe("handleDeferMessage", () => {
       { ...user, timezone: "Europe/London" },
       CHAT,
       "Remind me to sleep at 11pm tonight",
+      77,
     );
     expect(deps.scheduler.created).toEqual([
       { deferID: "9-1", atExpressionTime: "2026-12-22T23:00:00" },
@@ -109,7 +112,7 @@ describe("handleDeferMessage", () => {
     expect(deps.scheduler.created.map((created) => created.deferID)).toEqual(["9-1", "9-2"]);
 
     const other = createTestDeps();
-    await handleDeferMessage(other, { ...user, telegramID: 10 }, CHAT, GOOD);
+    await handleDeferMessage(other, { ...user, telegramID: 10 }, CHAT, GOOD, 77);
     expect(other.scheduler.created[0]?.deferID).toBe("10-1");
   });
 

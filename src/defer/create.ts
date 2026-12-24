@@ -40,6 +40,7 @@ export async function handleDeferMessage(
   user: UserRecord,
   chatID: number,
   text: string,
+  sourceMessageID: number,
 ): Promise<void> {
   const nowEpochMs = deps.now();
   const parseResult = parseDeferMessage(text, nowEpochMs, user.timezone);
@@ -70,6 +71,7 @@ export async function handleDeferMessage(
     telegramID: user.telegramID,
     message: text,
     task: parseResult.parsed.task,
+    sourceMessageID,
     fireAt,
     fireAtUtc: new Date(fireAt).toISOString(),
     status: "PENDING",

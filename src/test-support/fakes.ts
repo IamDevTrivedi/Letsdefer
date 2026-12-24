@@ -17,7 +17,7 @@ import type { InlineKeyboard } from "../telegram/types.ts";
 export const TEST_NOW = Date.parse("2026-12-22T10:00:00.000Z");
 
 export type FakeTelegram = Telegram & {
-  sent: { chatID: number; text: string; keyboard?: InlineKeyboard }[];
+  sent: { chatID: number; text: string; keyboard?: InlineKeyboard; replyTo?: number }[];
   edits: { chatID: number; messageID: number; text: string; keyboard?: InlineKeyboard }[];
   answers: string[];
   sendMessageError?: Error;
@@ -83,11 +83,16 @@ export const createFakeTelegram = (): FakeTelegram => {
     sent,
     edits,
     answers,
-    async sendMessage(chatID, text, keyboard) {
+    async sendMessage(chatID, text, keyboard, replyToMessageID) {
       if (fake.sendMessageError) {
         throw fake.sendMessageError;
       }
-      sent.push(keyboard !== undefined ? { chatID, text, keyboard } : { chatID, text });
+      sent.push({
+        chatID,
+        text,
+        ...(keyboard !== undefined ? { keyboard } : {}),
+        ...(replyToMessageID !== undefined ? { replyTo: replyToMessageID } : {}),
+      });
       return sent.length;
     },
     async editMessageText(chatID, messageID, text, keyboard) {

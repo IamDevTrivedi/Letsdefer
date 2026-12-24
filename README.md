@@ -27,6 +27,7 @@ Text yourself a task and a time on Telegram, in plain words. Get reminded right 
 - **Fast, natural input.** Send one message — no forms, menus, or calendar apps.
 - **Time zone aware.** Pick from 400+ standard time zones once; every reminder fires at the right local moment (DST included).
 - **Clear reminders.** When a Defer is due, you get `Reminder: <your task>`.
+- **Replies to your message.** The reminder is sent as a reply to the message that set it, so the context is one tap away.
 - **One-tap cancel.** Every confirmation carries a short number, like `#12`, and a Delete button.
 - **Private by design.** Direct messages only; reminder text is never logged.
 
