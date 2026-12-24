@@ -51,6 +51,7 @@ export const aDefer = (overrides?: Partial<DeferRecord>): DeferRecord => {
     deferID: "9-1",
     telegramID: 9,
     message: "25 Dec 6:00pm call the bank",
+    task: "call the bank",
     fireAt,
     fireAtUtc: "2026-12-25T12:30:00.000Z",
     status: "PENDING",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentYearIn, wallTimeToEpochMs } from "./convert.ts";
+import { offsetMinutesIn, wallTimeToEpochMs } from "./convert.ts";
 
 describe("wallTimeToEpochMs", () => {
   it("converts a wall time in a fixed-offset zone", () => {
@@ -35,11 +35,13 @@ describe("wallTimeToEpochMs", () => {
   });
 });
 
-describe("currentYearIn", () => {
-  const now = Date.parse("2025-12-31T20:00:00.000Z"); // already 2026 in Kolkata, still 2025 in Los Angeles
+describe("offsetMinutesIn", () => {
+  const now = Date.parse("2026-12-22T10:00:00.000Z");
 
-  it("uses the calendar year in the given zone", () => {
-    expect(currentYearIn("Asia/Kolkata", now)).toBe(2026);
-    expect(currentYearIn("America/Los_Angeles", now)).toBe(2025);
+  it("gives the zone's offset from UTC in minutes, as it is at that moment", () => {
+    expect(offsetMinutesIn("Asia/Kolkata", now)).toBe(330);
+    expect(offsetMinutesIn("America/New_York", now)).toBe(-300);
+    expect(offsetMinutesIn("America/New_York", Date.parse("2026-07-22T10:00:00.000Z"))).toBe(-240);
+    expect(offsetMinutesIn("Pacific/Pago_Pago", now)).toBe(-660);
   });
 });

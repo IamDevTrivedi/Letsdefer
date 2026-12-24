@@ -15,11 +15,8 @@ describe("bot copy", () => {
     expect(tooFarText).toBe("That's too far ahead. Pick a time within 365 days.");
   });
 
-  it("suggests a year only when asked", () => {
-    expect(inThePastText("Mon 21 Dec 2026, 6 PM", true)).toBe(
-      "Mon 21 Dec 2026, 6 PM has already passed. If you meant next year, include the year.",
-    );
-    expect(inThePastText("Mon 21 Dec 2026, 6 PM", false)).toBe(
+  it("names the time that has passed", () => {
+    expect(inThePastText("Mon 21 Dec 2026, 6 PM")).toBe(
       "Mon 21 Dec 2026, 6 PM has already passed.",
     );
   });

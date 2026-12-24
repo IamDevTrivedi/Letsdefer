@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  impossibleDateText,
   inThePastText,
   noDateText,
   noTaskText,
+  recurringText,
   scheduleFailedText,
   tooFarText,
   tooSoonText,
@@ -24,6 +24,7 @@ const GOOD = "25 Dec 6:00pm call the bank";
 // 6 PM on Friday 25 December in Kolkata: three days after the fakes' clock starts.
 const ACK = 'Got it. I\'ll remind you about "call the bank" Friday at 6 PM.\n\nDefer #1';
 const FIRE_AT = Date.parse("2026-12-25T12:30:00.000Z");
+const schedule = (deps: TestDeps, text: string) => handleDeferMessage(deps, user, CHAT, text);
 
 describe("handleDeferMessage", () => {
   it("saves the defer, then schedules it, then acknowledges with the task, the time and its number", async () => {
@@ -47,7 +48,7 @@ describe("handleDeferMessage", () => {
       },
     };
 
-    await handleDeferMessage(deps, user, CHAT, GOOD);
+    await schedule(deps, GOOD);
 
     expect(order).toEqual(["save", "schedule"]);
     expect(deps.scheduler.created).toEqual([
@@ -57,6 +58,7 @@ describe("handleDeferMessage", () => {
       deferID: "9-1",
       telegramID: 9,
       message: GOOD,
+      task: "call the bank",
       fireAt: FIRE_AT,
       fireAtUtc: "2026-12-25T12:30:00.000Z",
       status: "PENDING",
@@ -74,10 +76,36 @@ describe("handleDeferMessage", () => {
     ]);
   });
 
+  it("reads a sentence, and stores the task it read", async () => {
+    const deps = createTestDeps();
+    await schedule(deps, "Remind me to Sleep at 11pm today.");
+    expect(await deps.defers.get("9-1")).toMatchObject({
+      message: "Remind me to Sleep at 11pm today.",
+      task: "Sleep",
+      fireAt: Date.parse("2026-12-22T17:30:00.000Z"),
+    });
+    expect(deps.telegram.sent[0]?.text).toBe(
+      'Got it. I\'ll remind you about "Sleep" today at 11 PM.\n\nDefer #1',
+    );
+  });
+
+  it("reads the time in the user's own time zone", async () => {
+    const deps = createTestDeps();
+    await handleDeferMessage(
+      deps,
+      { ...user, timezone: "Europe/London" },
+      CHAT,
+      "Remind me to sleep at 11pm tonight",
+    );
+    expect(deps.scheduler.created).toEqual([
+      { deferID: "9-1", atExpressionTime: "2026-12-22T23:00:00" },
+    ]);
+  });
+
   it("numbers each user's defers from 1", async () => {
     const deps = createTestDeps();
-    await handleDeferMessage(deps, user, CHAT, GOOD);
-    await handleDeferMessage(deps, user, CHAT, "26 Dec 9:00am gym");
+    await schedule(deps, GOOD);
+    await schedule(deps, "26 Dec 9:00am gym");
     expect(deps.scheduler.created.map((created) => created.deferID)).toEqual(["9-1", "9-2"]);
 
     const other = createTestDeps();
@@ -87,32 +115,32 @@ describe("handleDeferMessage", () => {
 
   it("does not use up a number for a message it cannot schedule", async () => {
     const deps = createTestDeps();
-    await handleDeferMessage(deps, user, CHAT, "call the bank tomorrow");
-    await handleDeferMessage(deps, user, CHAT, GOOD);
+    await schedule(deps, "call the bank");
+    await schedule(deps, GOOD);
     expect(deps.scheduler.created[0]?.deferID).toBe("9-1");
   });
 
   it("never reuses the number of a defer that could not be scheduled", async () => {
     const deps = createTestDeps();
     deps.scheduler.createError = new Error("ThrottlingException");
-    await handleDeferMessage(deps, user, CHAT, GOOD);
+    await schedule(deps, GOOD);
     deps.scheduler.createError = undefined;
-    await handleDeferMessage(deps, user, CHAT, GOOD);
+    await schedule(deps, GOOD);
     expect((await deps.defers.listPending(9)).map((defer) => defer.deferID)).toEqual(["9-2"]);
   });
 
   it("quotes only the first line of a task that runs over several", async () => {
     const deps = createTestDeps();
-    await handleDeferMessage(deps, user, CHAT, "25 Dec 6:00pm call the bank\nask about fees");
+    await schedule(deps, "25 Dec 6:00pm call the bank\nask about fees");
     expect(deps.telegram.sent[0]?.text).toBe(ACK);
     expect(await deps.defers.get("9-1")).toMatchObject({
-      message: "25 Dec 6:00pm call the bank\nask about fees",
+      task: "call the bank\nask about fees",
     });
   });
 
   it("names the year only when the defer is not in this one", async () => {
     const deps = createTestDeps();
-    await handleDeferMessage(deps, user, CHAT, "2 Jan 2027 9:00am renew my passport");
+    await schedule(deps, "2 Jan 2027 9:00am renew my passport");
     expect(deps.telegram.sent[0]?.text).toBe(
       'Got it. I\'ll remind you about "renew my passport" 2 Jan 2027 at 9 AM.\n\nDefer #1',
     );
@@ -120,25 +148,31 @@ describe("handleDeferMessage", () => {
 
   it("answers a message without a readable date with the format help", async () => {
     const deps = createTestDeps();
-    await handleDeferMessage(deps, user, CHAT, "call the bank tomorrow");
+    await schedule(deps, "call the bank");
     expect(deps.telegram.sent[0]?.text).toBe(noDateText);
+    expect(deps.scheduler.created).toEqual([]);
+  });
+
+  it("says it cannot repeat a reminder, and schedules nothing", async () => {
+    const deps = createTestDeps();
+    await schedule(deps, "Take pills every day at 9am");
+    expect(deps.telegram.sent[0]?.text).toBe(recurringText);
     expect(deps.scheduler.created).toEqual([]);
   });
 
   it("answers a message without a task", async () => {
     const deps = createTestDeps();
-    await handleDeferMessage(deps, user, CHAT, "25 Dec 18:00");
+    await schedule(deps, "25 Dec 18:00");
     expect(deps.telegram.sent[0]?.text).toBe(noTaskText);
   });
 
   it.each([
-    ["31 Feb 18:00 a", impossibleDateText("31 Feb 2026")],
-    ["21 Dec 18:00 a", inThePastText("Mon 21 Dec 2026, 6 PM", true)],
-    ["22 Dec 3:31pm a", tooSoonText],
-    ["22 Dec 2028 6:00pm a", tooFarText],
+    ["yesterday 6:00pm call the bank", inThePastText("Mon 21 Dec 2026, 6 PM")],
+    ["22 Dec 3:31pm call the bank", tooSoonText],
+    ["22 Dec 2028 6:00pm call the bank", tooFarText],
   ])("explains why %j cannot be scheduled", async (text, reply) => {
     const deps = createTestDeps();
-    await handleDeferMessage(deps, user, CHAT, text);
+    await schedule(deps, text);
     expect(deps.telegram.sent[0]?.text).toBe(reply);
     expect(deps.scheduler.created).toEqual([]);
     expect(await deps.defers.listPending(9)).toEqual([]);
@@ -147,7 +181,7 @@ describe("handleDeferMessage", () => {
   it("deletes the saved defer and apologises when the scheduler refuses", async () => {
     const deps = createTestDeps();
     deps.scheduler.createError = new Error("ThrottlingException");
-    await handleDeferMessage(deps, user, CHAT, GOOD);
+    await schedule(deps, GOOD);
     expect(deps.telegram.sent[0]?.text).toBe(scheduleFailedText);
     expect(await deps.defers.listPending(9)).toEqual([]);
   });
@@ -167,7 +201,7 @@ describe("handleDeferMessage", () => {
       name: "ThrottlingException",
     });
 
-    await handleDeferMessage(deps, user, CHAT, GOOD);
+    await schedule(deps, GOOD);
 
     expect(deps.telegram.sent[0]?.text).toBe(scheduleFailedText);
     const parsed = lines.map((line) => JSON.parse(line) as Record<string, unknown>);
@@ -196,7 +230,7 @@ describe("handleDeferMessage", () => {
       log: createLogger("debug", (line) => lines.push(line)),
     };
 
-    await handleDeferMessage(deps, user, CHAT, GOOD);
+    await schedule(deps, GOOD);
 
     expect(lines.map((line) => JSON.parse(line) as Record<string, unknown>)).toEqual([
       expect.objectContaining({ level: "info", message: "defer.created", deferID: "9-1" }),
@@ -213,7 +247,7 @@ describe("handleDeferMessage", () => {
         create: vi.fn().mockRejectedValue(new Error("DynamoDB down")),
       },
     };
-    await expect(handleDeferMessage(deps, user, CHAT, GOOD)).rejects.toThrow("DynamoDB down");
+    await expect(schedule(deps, GOOD)).rejects.toThrow("DynamoDB down");
     expect(base.scheduler.created).toEqual([]);
     expect(base.telegram.sent).toEqual([]);
   });

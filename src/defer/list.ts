@@ -9,7 +9,7 @@ import {
 import { LIST_MAX_ITEMS } from "../config/settings.ts";
 import { deferLabel, deferNumber } from "../shared/ids.ts";
 import { describeWhen } from "../timezone/format.ts";
-import { taskExcerpt } from "./task.ts";
+import { taskExcerpt, taskOf } from "./task.ts";
 
 export async function handleListCommand(
   deps: Deps,
@@ -27,7 +27,7 @@ export async function handleListCommand(
   const lines = shown.map((defer) =>
     deferListItemText(
       deferLabel(defer.deferID),
-      taskExcerpt(defer.message),
+      taskExcerpt(taskOf(defer)),
       describeWhen(defer.fireAt, nowEpochMs, defer.timezone),
     ),
   );

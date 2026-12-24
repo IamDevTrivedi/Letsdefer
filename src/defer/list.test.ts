@@ -5,41 +5,12 @@ import {
   listHeaderText,
   moreDefersText,
   noPendingDefersText,
-  reminderText,
 } from "../bot/messages.ts";
-import { LIST_MAX_ITEMS, LIST_TASK_MAX_CHARS } from "../config/settings.ts";
+import { LIST_MAX_ITEMS } from "../config/settings.ts";
 import { aDefer, createTestDeps } from "../test-support/fakes.ts";
 import { handleListCommand } from "./list.ts";
-import { taskExcerpt, taskText } from "./task.ts";
 
 const GYM_TIME = Date.parse("2026-12-26T06:30:00.000Z"); // Saturday 26 December, 12 PM in Kolkata
-
-describe("taskText", () => {
-  it("keeps the task and drops the date and time, on every line", () => {
-    expect(taskText("25 Dec 6:00pm call the bank\nask about fees")).toBe(
-      "call the bank\nask about fees",
-    );
-  });
-
-  it("answers the whole message when it does not start with a date", () => {
-    expect(taskText("anything")).toBe("anything");
-    expect(reminderText(taskText("anything"))).toBe("Reminder: anything");
-  });
-});
-
-describe("taskExcerpt", () => {
-  it("keeps only the first line of the task, within the length limit", () => {
-    expect(taskExcerpt("25 Dec 6:00pm call the bank\nask about fees")).toBe("call the bank");
-    expect(taskExcerpt("25 Dec 6:00pm pay   the   rent")).toBe("pay the rent");
-    expect(taskExcerpt(`25 Dec 6:00pm ${"a".repeat(100)}`)).toBe(
-      `${"a".repeat(LIST_TASK_MAX_CHARS)}...`,
-    );
-  });
-
-  it("falls back to the whole message when it does not parse", () => {
-    expect(taskExcerpt("anything")).toBe("anything");
-  });
-});
 
 describe("handleListCommand", () => {
   it("says so when nothing is pending", async () => {
@@ -50,9 +21,7 @@ describe("handleListCommand", () => {
 
   it("lists pending defers soonest first, by number, with the task and a friendly time", async () => {
     const deps = createTestDeps();
-    await deps.defers.create(
-      aDefer({ deferID: "9-2", fireAt: GYM_TIME, message: "26 Dec 12:00pm gym" }),
-    );
+    await deps.defers.create(aDefer({ deferID: "9-2", fireAt: GYM_TIME, task: "gym" }));
     await deps.defers.create(aDefer({ deferID: "9-1" }));
     await handleListCommand(deps, 9, 9);
     expect(deps.telegram.sent[0]?.text).toBe(
@@ -64,6 +33,15 @@ describe("handleListCommand", () => {
         ].join("\n"),
         listFooterText(1),
       ].join("\n\n"),
+    );
+  });
+
+  it("shows the whole message of a defer that has no stored task", async () => {
+    const deps = createTestDeps();
+    await deps.defers.create(aDefer({ task: undefined, message: "25 Dec 6:00pm call the bank" }));
+    await handleListCommand(deps, 9, 9);
+    expect(deps.telegram.sent[0]?.text).toContain(
+      "#1  25 Dec 6:00pm call the bank - Friday at 6 PM",
     );
   });
 

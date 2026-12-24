@@ -11,6 +11,7 @@ export function wallTimeToEpochMs(wall: WallTime, timeZone: string): number {
     .epochMilliseconds;
 }
 
-export function currentYearIn(timeZone: string, nowEpochMs: number): number {
-  return Temporal.Instant.fromEpochMilliseconds(nowEpochMs).toZonedDateTimeISO(timeZone).year;
+export function offsetMinutesIn(timeZone: string, epochMs: number): number {
+  const local = Temporal.Instant.fromEpochMilliseconds(epochMs).toZonedDateTimeISO(timeZone);
+  return local.offsetNanoseconds / 60_000_000_000;
 }

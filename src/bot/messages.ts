@@ -34,9 +34,8 @@ export const zoneSetWelcome = (zone: string) =>
   `Time zone set to ${zone}.\n\nNow send your first defer, for example:\n${FORMAT_EXAMPLE}`;
 export const noDateText = `I couldn't read a date and time in that. Start with the date, then the time, like:\n${FORMAT_EXAMPLE}`;
 export const noTaskText = `What should I remind you about? Add it after the time, like:\n${FORMAT_EXAMPLE}`;
-export const impossibleDateText = (dateLabel: string) => `${dateLabel} isn't a real date.`;
-export const inThePastText = (localLabel: string, suggestYear: boolean) =>
-  `${localLabel} has already passed.${suggestYear ? " If you meant next year, include the year." : ""}`;
+export const recurringText = `I can't repeat a reminder yet, only send it once. Send one time, like:\n${FORMAT_EXAMPLE}`;
+export const inThePastText = (localLabel: string) => `${localLabel} has already passed.`;
 export const tooSoonText = `That's too close to now. Pick a time at least ${MIN_LEAD_MS / 60_000} minutes ahead.`;
 export const tooFarText = `That's too far ahead. Pick a time within ${MAX_HORIZON_MS / 86_400_000} days.`;
 export const deferScheduledText = (task: string, when: string, label: string) =>

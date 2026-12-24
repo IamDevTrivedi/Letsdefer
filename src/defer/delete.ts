@@ -9,7 +9,7 @@ import {
 import { deferIDFor } from "../shared/ids.ts";
 import type { DeferRecord } from "../store/types.ts";
 import type { CallbackQuery } from "../telegram/types.ts";
-import { taskExcerpt } from "./task.ts";
+import { taskExcerpt, taskOf } from "./task.ts";
 
 export type DeleteTarget = { kind: "all" } | { kind: "one"; number: number };
 
@@ -85,7 +85,7 @@ export async function handleDeleteCommand(
   const deleted = await deleteDefer(deps, telegramID, deferID);
   await deps.telegram.sendMessage(
     chatID,
-    deleted ? deferDeletedText(taskExcerpt(deleted.message)) : deferNotFoundText,
+    deleted ? deferDeletedText(taskExcerpt(taskOf(deleted))) : deferNotFoundText,
   );
 }
 
@@ -96,7 +96,7 @@ export async function handleDeleteCallback(
 ): Promise<void> {
   const deleted = await deleteDefer(deps, query.from.id, deferID);
   if (deleted) {
-    const text = deferDeletedText(taskExcerpt(deleted.message));
+    const text = deferDeletedText(taskExcerpt(taskOf(deleted)));
     await deps.telegram.answerCallbackQuery(query.id, text);
     if (query.message) {
       await deps.telegram.editMessageText(query.message.chat.id, query.message.messageId, text);

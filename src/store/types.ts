@@ -12,6 +12,7 @@ export type DeferRecord = {
   deferID: string;
   telegramID: number;
   message: string;
+  task?: string;
   fireAt: number;
   fireAtUtc: string;
   status: DeferStatus;

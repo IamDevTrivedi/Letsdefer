@@ -2,10 +2,10 @@ import type { Deps } from "../bot/deps.ts";
 import {
   deferScheduledText,
   deleteThisDeferButton,
-  impossibleDateText,
   inThePastText,
   noDateText,
   noTaskText,
+  recurringText,
   scheduleFailedText,
   tooFarText,
   tooSoonText,
@@ -26,10 +26,8 @@ function errorName(error: unknown): string {
 
 function resolveErrorText(error: ResolveError): string {
   switch (error.code) {
-    case "IMPOSSIBLE_DATE":
-      return impossibleDateText(error.dateLabel);
     case "IN_PAST":
-      return inThePastText(error.localLabel, error.yearWasImplicit && error.nextYearWouldWork);
+      return inThePastText(error.localLabel);
     case "TOO_SOON":
       return tooSoonText;
     case "TOO_FAR":
@@ -43,16 +41,20 @@ export async function handleDeferMessage(
   chatID: number,
   text: string,
 ): Promise<void> {
-  const parseResult = parseDeferMessage(text);
+  const nowEpochMs = deps.now();
+  const parseResult = parseDeferMessage(text, nowEpochMs, user.timezone);
   if (!parseResult.ok) {
     await deps.telegram.sendMessage(
       chatID,
-      parseResult.code === "NO_DATE" ? noDateText : noTaskText,
+      parseResult.code === "NO_DATE"
+        ? noDateText
+        : parseResult.code === "RECURRING"
+          ? recurringText
+          : noTaskText,
     );
     return;
   }
 
-  const nowEpochMs = deps.now();
   const resolved = resolveFireTime(parseResult.parsed, user.timezone, nowEpochMs);
   if (!resolved.ok) {
     await deps.telegram.sendMessage(chatID, resolveErrorText(resolved));
@@ -67,6 +69,7 @@ export async function handleDeferMessage(
     deferID,
     telegramID: user.telegramID,
     message: text,
+    task: parseResult.parsed.task,
     fireAt,
     fireAtUtc: new Date(fireAt).toISOString(),
     status: "PENDING",
@@ -93,7 +96,7 @@ export async function handleDeferMessage(
   await deps.telegram.sendMessage(
     chatID,
     deferScheduledText(
-      taskExcerpt(text),
+      taskExcerpt(parseResult.parsed.task),
       describeWhen(fireAt, nowEpochMs, user.timezone),
       deferLabel(deferID),
     ),

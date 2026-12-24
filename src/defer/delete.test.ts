@@ -207,9 +207,7 @@ describe("handleDeleteCallback", () => {
 
   it("keeps the button's answer within Telegram's 200 characters", async () => {
     const deps = createTestDeps();
-    await deps.defers.create(
-      aDefer({ deferID: "9-7", message: `25 Dec 6:00pm ${"a".repeat(300)}` }),
-    );
+    await deps.defers.create(aDefer({ deferID: "9-7", task: "a".repeat(300) }));
     await handleDeleteCallback(deps, press("del|9-7"), "9-7");
     expect(deps.telegram.answers[0]?.length ?? 0).toBeLessThanOrEqual(200);
   });
