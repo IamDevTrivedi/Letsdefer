@@ -8,7 +8,7 @@ import {
 } from "../bot/messages.ts";
 import { LIST_MAX_ITEMS } from "../config/settings.ts";
 import { deferLabel, deferNumber } from "../shared/ids.ts";
-import { describeWhen } from "../timezone/format.ts";
+import { formatMoment } from "../timezone/mytime.ts";
 import { taskExcerpt, taskOf } from "./task.ts";
 
 export async function handleListCommand(
@@ -22,13 +22,12 @@ export async function handleListCommand(
     return;
   }
 
-  const nowEpochMs = deps.now();
   const shown = pending.slice(0, LIST_MAX_ITEMS);
   const lines = shown.map((defer) =>
     deferListItemText(
       deferLabel(defer.deferID),
       taskExcerpt(taskOf(defer)),
-      describeWhen(defer.fireAt, nowEpochMs, defer.timezone),
+      formatMoment(defer.fireAt, defer.timezone),
     ),
   );
 

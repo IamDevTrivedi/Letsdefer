@@ -19,7 +19,7 @@ describe("handleListCommand", () => {
     expect(deps.telegram.sent).toEqual([{ chatID: 9, text: noPendingDefersText }]);
   });
 
-  it("lists pending defers soonest first, by number, with the task and a friendly time", async () => {
+  it("lists pending defers soonest first, by number, with the task and full timestamp", async () => {
     const deps = createTestDeps();
     await deps.defers.create(aDefer({ deferID: "9-2", fireAt: GYM_TIME, task: "gym" }));
     await deps.defers.create(aDefer({ deferID: "9-1" }));
@@ -28,8 +28,12 @@ describe("handleListCommand", () => {
       [
         listHeaderText,
         [
-          deferListItemText("#1", "call the bank", "Friday at 6 PM"),
-          deferListItemText("#2", "gym", "Saturday at 12 PM"),
+          deferListItemText(
+            "#1",
+            "call the bank",
+            "Friday, 25 December 2026, 6:00:00 PM (18:00:00)",
+          ),
+          deferListItemText("#2", "gym", "Saturday, 26 December 2026, 12:00:00 PM (12:00:00)"),
         ].join("\n"),
         listFooterText(1),
       ].join("\n\n"),
@@ -41,7 +45,7 @@ describe("handleListCommand", () => {
     await deps.defers.create(aDefer({ task: undefined, message: "25 Dec 6:00pm call the bank" }));
     await handleListCommand(deps, 9, 9);
     expect(deps.telegram.sent[0]?.text).toContain(
-      "#1  25 Dec 6:00pm call the bank - Friday at 6 PM",
+      "#1  25 Dec 6:00pm call the bank - Friday, 25 December 2026, 6:00:00 PM (18:00:00)",
     );
   });
 
@@ -67,7 +71,7 @@ describe("handleListCommand", () => {
         deferListItemText(
           "b48ab9b0-a3f1-4f80-8334-a1d0b96dc7ad",
           "call the bank",
-          "Friday at 6 PM",
+          "Friday, 25 December 2026, 6:00:00 PM (18:00:00)",
         ),
         listFooterText(),
       ].join("\n\n"),

@@ -40,6 +40,10 @@ const wallClock = (epochMs: number, timeZone: string): WallClock => {
 
 const moment = (clock: WallClock): string => `${clock.date}, ${clock.time12} (${clock.time24})`;
 
+export function formatMoment(epochMs: number, timeZone: string): string {
+  return moment(wallClock(epochMs, timeZone));
+}
+
 export function mytimeText(nowEpochMs: number, timeZone: string): string {
   return [
     `Your time zone: ${timeZone} (${wallClock(nowEpochMs, timeZone).offset})`,
